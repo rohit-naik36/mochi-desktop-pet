@@ -133,7 +133,7 @@ jobs:
         run: |
           app=$(ls -d dist/mac-universal/*.app | head -1)
           codesign --verify --deep --strict --verbose=2 "$app"
-          codesign -dv "$app" 2>&1 | grep -q "Authority=Developer ID Application" || { echo "::error::not signed with Developer ID"; exit 1; }
+          codesign -dvv "$app" 2>&1 | grep -q "Authority=Developer ID Application" || { echo "::error::not signed with Developer ID"; exit 1; }
           xcrun stapler validate "$app"
           spctl --assess --type execute --verbose=2 "$app"
 
