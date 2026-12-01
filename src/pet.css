@@ -205,3 +205,11 @@ body[data-skin="cinder"] .speck { animation-name: ember; animation-duration: 2.6
 /* On a call or in silent mode: fade back so the buddy never distracts. */
 body #pet { transition: opacity .6s; }
 body.hushed #pet { opacity: .35; }
+
+/* near the top of the screen: buddy on top, speech bubble below it */
+body.flip #stage { bottom: auto; top: 0; }
+body.flip #bubble { bottom: auto; top: 124px; }
+body.flip #bubble::after {
+  bottom: auto; top: -8px; border-bottom: 8px solid #fff; border-top: 0;
+}
+body.flip #bubble.hidden { transform: translateY(-6px); }
