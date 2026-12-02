@@ -16,6 +16,7 @@ const Updater = require('./updater');
 const UpdaterRules = require('./updater-rules');
 const TourRules = require('./tour-rules');
 const Placement = require('./placement');
+const WindowOptions = require('./window-options');
 // The demo app only (see src/demo-flag.js): normal and Store builds leave
 // src/demo out of the package and never load it.
 const DEMO = require('./demo-flag').isDemo(require('../package.json'), app.isPackaged, process.env);
@@ -114,6 +115,7 @@ function createWindow() {
     skipTaskbar: true,
     hasShadow: false,
     focusable: true,
+    ...WindowOptions.overlayExtras(process.platform),
     // macOS swallows the first click on a window of an app that isn't active,
     // so right-click and pats would do nothing. Let that click through.
     acceptFirstMouse: true,
@@ -159,6 +161,7 @@ function openPlay(game) {
     skipTaskbar: true,
     hasShadow: false,
     title: `Play with ${state.name}`,
+    ...WindowOptions.overlayExtras(process.platform),
     webPreferences: {
       preload: path.join(__dirname, 'play-preload.js'),
       contextIsolation: true,
