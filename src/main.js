@@ -14,6 +14,7 @@ const Device = require('./device');
 const Idle = require('./idle');
 const Updater = require('./updater');
 const UpdaterRules = require('./updater-rules');
+const TourRules = require('./tour-rules');
 const Placement = require('./placement');
 // The demo app only (see src/demo-flag.js): normal and Store builds leave
 // src/demo out of the package and never load it.
@@ -73,6 +74,7 @@ const defaults = {
   silent: { auto: true, until: 0 }, // quiet on calls; until = manual silent mode end (ms)
   apps: false, // notice which app is in front (name only) for playful lines; off by default
   ai: { on: true }, // Smarter replies: the small model that ships with Mochi
+  tourDone: null, // first-run tour: null = not decided yet, false = to show, true = done or skipped
   autoUpdate: { enabled: true, noticeShown: false, lastCheck: 0 }, // Mac direct-download updater (src/updater.js)
 };
 
@@ -1010,6 +1012,7 @@ ipcMain.on('save-state', (_e, partial) => {
   saveState();
   refreshTrayMenu();
   if (boardWin && !boardWin.isDestroyed()) boardWin.webContents.send('state', state);
+  if (partial && ('userName' in partial || 'petGender' in partial)) setTimeout(maybeStartTour, 2500).unref();
 });
 
 // Security: every window shows only Mochi's own local pages. No links open,
@@ -1037,6 +1040,28 @@ function offerMoveToApplications() {
   try { app.moveToApplicationsFolder(); } catch (e) { console.error('move to Applications failed', e); }
 }
 
+// ---------- first-run tour (normal builds; the demo app has its own) ----------
+let tourWin = null;
+let noticeOpen = false; // the one-time Mac update notice is on screen
+function maybeStartTour() {
+  if (state.tourDone !== true && state.tourDone !== false) { state.tourDone = TourRules.initialTourState(state); saveState(); }
+  if (gone() || !TourRules.shouldStartTour({ demo: DEMO, tourDone: state.tourDone, userName: state.userName, petGender: state.petGender, noticeOpen, tourOpen: !!tourWin })) return;
+  const wa = workArea();
+  tourWin = new BrowserWindow({
+    width: 380, height: 300, x: wa.x + 24, y: wa.y + 24,
+    title: 'Mochi tour', resizable: false, maximizable: false, minimizable: false, autoHideMenuBar: true,
+    backgroundColor: '#17171f', icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'tour', 'tour-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  tourWin.setMenu(null);
+  tourWin.setAlwaysOnTop(true, 'floating');
+  tourWin.loadFile(path.join(__dirname, 'tour', 'tour.html'));
+  // Closing the window any way (Done, Skip, the close button) means it is not shown again.
+  tourWin.on('closed', () => { tourWin = null; state.tourDone = true; saveState(); });
+}
+ipcMain.handle('tour-steps', (e) => (tourWin && e.sender === tourWin.webContents ? TourRules.STEPS : []));
+ipcMain.on('tour-done', (e) => { if (tourWin && e.sender === tourWin.webContents) tourWin.close(); });
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -1056,10 +1081,12 @@ if (!gotLock) {
     createWindow();
     buildTray();
     Updater.start({ ...updaterCtx(), showNotice: (done) => {
+      noticeOpen = true;
       const M = (key) => I18N.t(state.lang, 'menu.' + key);
       dialog.showMessageBox({ type: 'info', title: 'Mochi', message: M('autoUpdateNotice'), buttons: [M('autoUpdateOk'), M('autoUpdateOff')], defaultId: 0, cancelId: 0 })
-        .then((r) => { done(r.response === 1); refreshTrayMenu(); }, () => done(false));
+        .then((r) => { noticeOpen = false; done(r.response === 1); refreshTrayMenu(); maybeStartTour(); }, () => { noticeOpen = false; done(false); });
     } });
+    maybeStartTour(); // normally waits for the name question; also covers a restart mid-way
     if (Demo) Demo.init({
       app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle,
       getState: () => state, statePath, send, saveState, refreshTrayMenu, teamsChanged,
