@@ -14,6 +14,9 @@ const Device = require('./device');
 const Idle = require('./idle');
 const Updater = require('./updater');
 const UpdaterRules = require('./updater-rules');
+const TourRules = require('./tour-rules');
+const Placement = require('./placement');
+const WindowOptions = require('./window-options');
 // The demo app only (see src/demo-flag.js): normal and Store builds leave
 // src/demo out of the package and never load it.
 const DEMO = require('./demo-flag').isDemo(require('../package.json'), app.isPackaged, process.env);
@@ -72,6 +75,7 @@ const defaults = {
   silent: { auto: true, until: 0 }, // quiet on calls; until = manual silent mode end (ms)
   apps: false, // notice which app is in front (name only) for playful lines; off by default
   ai: { on: true }, // Smarter replies: the small model that ships with Mochi
+  tourDone: null, // first-run tour: null = not decided yet, false = to show, true = done or skipped
   autoUpdate: { enabled: true, noticeShown: false, lastCheck: 0 }, // Mac direct-download updater (src/updater.js)
 };
 
@@ -111,6 +115,7 @@ function createWindow() {
     skipTaskbar: true,
     hasShadow: false,
     focusable: true,
+    ...WindowOptions.overlayExtras(process.platform),
     // macOS swallows the first click on a window of an app that isn't active,
     // so right-click and pats would do nothing. Let that click through.
     acceptFirstMouse: true,
@@ -141,7 +146,7 @@ function openPlay(game) {
   if (!GAMES.includes(game)) game = undefined;
   if (game === 'worry' && aiOn()) Ai.warm(); // ready by the time they've typed
   if (playWin && !playWin.isDestroyed()) { playWin.focus(); return; }
-  const pb = win.getBounds();
+  const pb = winPos();
   const wa = screen.getDisplayMatching(pb).workArea;
   playWin = new BrowserWindow({
     x: wa.x,
@@ -156,6 +161,7 @@ function openPlay(game) {
     skipTaskbar: true,
     hasShadow: false,
     title: `Play with ${state.name}`,
+    ...WindowOptions.overlayExtras(process.platform),
     webPreferences: {
       preload: path.join(__dirname, 'play-preload.js'),
       contextIsolation: true,
@@ -681,7 +687,7 @@ ipcMain.on('play-done', (_e, x, y) => {
   if (!num(x, y)) { playWin.close(); return; }
   const wa = playWin._wa;
   placeAt(wa.x + x - PET_CX, wa.y + y - PET_CY);
-  state.x = win.getBounds().x; state.y = win.getBounds().y;
+  state.x = winPos().x; state.y = winPos().y;
   saveState();
   playWin.close();
 });
@@ -885,11 +891,16 @@ ipcMain.on('mouse-over-pet', (_e, over) => {
 function placeAt(x, y) {
   if (gone()) return;
   const wa = screen.getDisplayNearestPoint({ x: x + WIN_W / 2, y: y + WIN_H / 2 }).workArea;
-  const nx = Math.min(Math.max(Math.round(x), wa.x - 40), wa.x + wa.width - WIN_W + 40);
-  const ny = Math.min(Math.max(Math.round(y), wa.y - 40), wa.y + wa.height - WIN_H);
-  win.setBounds({ x: nx, y: ny, width: WIN_W, height: WIN_H });
+  const p = Placement.place(x, y, wa, WIN_W, WIN_H);
+  if (p.flipped !== flipped) { flipped = p.flipped; win.webContents.send('flip', flipped); }
+  flipShift = p.shift;
+  win.setBounds({ x: p.x, y: p.y + p.shift, width: WIN_W, height: WIN_H });
 }
 
+// Near the top of the screen the window is drawn flipped and sits lower, so
+// everything else reads the position without that shift.
+let flipped = false, flipShift = 0;
+const winPos = () => { const b = win.getBounds(); return { ...b, y: b.y - flipShift }; };
 
 // Wandering sends absolute positions so slow sub-pixel drift isn't lost to rounding.
 const num = (...v) => v.every(Number.isFinite);
@@ -900,7 +911,7 @@ let glideTimer = null;
 function glide(tx, ty, ms = 1100) {
   clearInterval(glideTimer);
   if (gone()) return;
-  const { x: sx, y: sy } = win.getBounds();
+  const { x: sx, y: sy } = winPos();
   const t0 = Date.now();
   glideTimer = setInterval(() => {
     if (gone()) { clearInterval(glideTimer); return; }
@@ -914,7 +925,7 @@ function glide(tx, ty, ms = 1100) {
 let upsetHome = null;
 ipcMain.on('glide-center', () => {
   if (playWin || gone()) return;
-  const b = win.getBounds();
+  const b = winPos();
   upsetHome = upsetHome || { x: b.x, y: b.y };
   const wa = screen.getDisplayMatching(b).workArea;
   win.setAlwaysOnTop(true, 'screen-saver');
@@ -930,7 +941,7 @@ ipcMain.on('focus-pet', () => { if (!gone()) win.focus(); });
 
 ipcMain.on('move-by', (_e, dx, dy) => {
   if (!num(dx, dy) || gone()) return;
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   placeAt(x + dx, y + dy);
 });
 
@@ -939,7 +950,7 @@ let dragOffset = null;
 ipcMain.on('drag-start', () => {
   if (gone()) return;
   const c = screen.getCursorScreenPoint();
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   dragOffset = { x: c.x - x, y: c.y - y };
 });
 ipcMain.on('drag-move', () => {
@@ -973,13 +984,13 @@ ipcMain.on('context-menu', () => {
 ipcMain.handle('get-cursor', () => {
   if (!win || win.isDestroyed() || !win.isVisible()) return null;
   const p = screen.getCursorScreenPoint();
-  const b = win.getBounds();
+  const b = winPos();
   return { dx: p.x - (b.x + b.width / 2), dy: p.y - (b.y + b.height - 60) };
 });
 
 ipcMain.handle('get-bounds', () => {
   if (gone()) return null;
-  const bounds = win.getBounds();
+  const bounds = winPos();
   const wa = screen.getDisplayMatching(bounds).workArea;
   return { win: bounds, workArea: wa };
 });
@@ -987,9 +998,9 @@ ipcMain.handle('get-bounds', () => {
 // After a drag the pet stays exactly where it was dropped (pulled back on screen if needed).
 ipcMain.on('drag-done', () => {
   if (gone()) return;
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   placeAt(x, y);
-  if (process.env.MOCHI_DEBUG) console.log('dropped at', JSON.stringify(win.getBounds()));
+  if (process.env.MOCHI_DEBUG) console.log('dropped at', JSON.stringify(winPos()));
 });
 
 // The pet page may change only its own fields; company, insights and
@@ -1000,10 +1011,11 @@ ipcMain.on('save-state', (_e, partial) => {
   if (partial && typeof partial === 'object') {
     for (const k of PET_KEYS) if (k in partial) state[k] = partial[k];
   }
-  if (!upsetHome && !gone()) ({ x: state.x, y: state.y } = win.getBounds()); // not the temporary centre spot
+  if (!upsetHome && !gone()) ({ x: state.x, y: state.y } = winPos()); // not the temporary centre spot
   saveState();
   refreshTrayMenu();
   if (boardWin && !boardWin.isDestroyed()) boardWin.webContents.send('state', state);
+  if (partial && ('userName' in partial || 'petGender' in partial)) setTimeout(maybeStartTour, 2500).unref();
 });
 
 // Security: every window shows only Mochi's own local pages. No links open,
@@ -1031,6 +1043,28 @@ function offerMoveToApplications() {
   try { app.moveToApplicationsFolder(); } catch (e) { console.error('move to Applications failed', e); }
 }
 
+// ---------- first-run tour (normal builds; the demo app has its own) ----------
+let tourWin = null;
+let noticeOpen = false; // the one-time Mac update notice is on screen
+function maybeStartTour() {
+  if (state.tourDone !== true && state.tourDone !== false) { state.tourDone = TourRules.initialTourState(state); saveState(); }
+  if (gone() || !TourRules.shouldStartTour({ demo: DEMO, tourDone: state.tourDone, userName: state.userName, petGender: state.petGender, noticeOpen, tourOpen: !!tourWin })) return;
+  const wa = workArea();
+  tourWin = new BrowserWindow({
+    width: 380, height: 300, x: wa.x + 24, y: wa.y + 24,
+    title: 'Mochi tour', resizable: false, maximizable: false, minimizable: false, autoHideMenuBar: true,
+    backgroundColor: '#17171f', icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'tour', 'tour-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  tourWin.setMenu(null);
+  tourWin.setAlwaysOnTop(true, 'floating');
+  tourWin.loadFile(path.join(__dirname, 'tour', 'tour.html'));
+  // Closing the window any way (Done, Skip, the close button) means it is not shown again.
+  tourWin.on('closed', () => { tourWin = null; state.tourDone = true; saveState(); });
+}
+ipcMain.handle('tour-steps', (e) => (tourWin && e.sender === tourWin.webContents ? TourRules.STEPS : []));
+ipcMain.on('tour-done', (e) => { if (tourWin && e.sender === tourWin.webContents) tourWin.close(); });
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -1050,16 +1084,18 @@ if (!gotLock) {
     createWindow();
     buildTray();
     Updater.start({ ...updaterCtx(), showNotice: (done) => {
+      noticeOpen = true;
       const M = (key) => I18N.t(state.lang, 'menu.' + key);
       dialog.showMessageBox({ type: 'info', title: 'Mochi', message: M('autoUpdateNotice'), buttons: [M('autoUpdateOk'), M('autoUpdateOff')], defaultId: 0, cancelId: 0 })
-        .then((r) => { done(r.response === 1); refreshTrayMenu(); }, () => done(false));
+        .then((r) => { noticeOpen = false; done(r.response === 1); refreshTrayMenu(); maybeStartTour(); }, () => { noticeOpen = false; done(false); });
     } });
+    maybeStartTour(); // normally waits for the name question; also covers a restart mid-way
     if (Demo) Demo.init({
       app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle,
       getState: () => state, statePath, send, saveState, refreshTrayMenu, teamsChanged,
       openTeams, openPlay, joinCompany, checkCall, teamsOn, warmAi: () => { if (aiOn()) Ai.warm(); },
     });
-    const keepOnScreen = () => { const { x, y } = win.getBounds(); placeAt(x, y); };
+    const keepOnScreen = () => { const { x, y } = winPos(); placeAt(x, y); };
     screen.on('display-metrics-changed', keepOnScreen);
     screen.on('display-removed', keepOnScreen);
     keepOnScreen(); // also rescues a pet saved somewhere off screen
