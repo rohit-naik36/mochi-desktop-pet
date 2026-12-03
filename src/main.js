@@ -1062,7 +1062,7 @@ function maybeStartTour() {
   // Closing the window any way (Done, Skip, the close button) means it is not shown again.
   tourWin.on('closed', () => { tourWin = null; state.tourDone = true; saveState(); });
 }
-ipcMain.handle('tour-steps', (e) => (tourWin && e.sender === tourWin.webContents ? TourRules.STEPS : []));
+ipcMain.handle('tour-steps', (e) => (tourWin && e.sender === tourWin.webContents ? TourRules.stepsFor(process.platform) : []));
 ipcMain.on('tour-done', (e) => { if (tourWin && e.sender === tourWin.webContents) tourWin.close(); });
 
 const gotLock = app.requestSingleInstanceLock();

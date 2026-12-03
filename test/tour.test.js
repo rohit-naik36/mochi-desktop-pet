@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { STEPS, initialTourState, shouldStartTour } = require('../src/tour-rules');
+const { STEPS, stepsFor, initialTourState, shouldStartTour } = require('../src/tour-rules');
 
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const ready = { demo: false, tourDone: false, userName: 'Sam', petGender: 'female', noticeOpen: false, tourOpen: false };
@@ -39,12 +39,47 @@ test('the demo app never shows it (it has its own tour)', () => {
   assert.strictEqual(shouldStartTour({ ...ready, demo: true }), false);
 });
 
-test('steps are short, plain and make no health claims', () => {
-  assert.ok(STEPS.length >= 3 && STEPS.length <= 6);
-  for (const s of STEPS) {
-    assert.ok(s.id && s.title && s.text);
-    assert.doesNotMatch(s.title + ' ' + s.text, /therap|treat|cure|diagnos|anxiety|depress|clinical/i);
+test('steps are short, plain and make no health claims (both platforms)', () => {
+  for (const platform of ['darwin', 'win32']) {
+    const steps = stepsFor(platform);
+    assert.ok(steps.length >= 3 && steps.length <= 6);
+    for (const s of steps) {
+      assert.ok(s.id && s.title && s.text);
+      // Only the approved playful phrase is exempt; everything else stays strict.
+      const text = (s.title + ' ' + s.text).replace(/give me a treat/gi, '');
+      assert.doesNotMatch(text, /therap|treat|cure|diagnos|anxiety|depress|clinical/i);
+    }
   }
+});
+
+test('Mac steps teach Control-click and the menu bar, never right-click or tray', () => {
+  const all = stepsFor('darwin').map((s) => s.title + ' ' + s.text).join('\n');
+  assert.doesNotMatch(all, /right[- ]?click|tray|by the clock/i);
+  assert.match(all, /Control-click/);
+  assert.match(all, /menu bar/);
+  assert.match(all, /Bring pet back/);
+  assert.match(all, /Quit/);
+});
+
+test('Windows steps teach right-click and the icon by the clock', () => {
+  const all = stepsFor('win32').map((s) => s.title + ' ' + s.text).join('\n');
+  assert.match(all, /Right-click/);
+  assert.match(all, /by the clock/);
+  assert.doesNotMatch(all, /Control|menu bar|Dock/);
+  assert.deepStrictEqual(STEPS, stepsFor('win32'));
+});
+
+test('both platforms have the same step ids in the same order; others get Windows wording', () => {
+  const ids = (p) => stepsFor(p).map((s) => s.id);
+  assert.deepStrictEqual(ids('darwin'), ['meet', 'menu', 'find', 'feed', 'reminders', 'worry']);
+  assert.deepStrictEqual(ids('win32'), ids('darwin'));
+  assert.deepStrictEqual(stepsFor('linux'), stepsFor('win32'));
+  assert.deepStrictEqual(stepsFor(undefined), stepsFor('win32'));
+});
+
+test('the tour IPC hands out the steps for the running platform', () => {
+  assert.match(read('src/main.js'), /TourRules\.stepsFor\(process\.platform\)/);
+  assert.doesNotMatch(read('src/tour/tour.js'), /right-click|tray/i);
 });
 
 test('skip and Done both finish the tour, and the window stays locked down', () => {
