@@ -45,7 +45,9 @@ test('steps are short, plain and make no health claims (both platforms)', () => 
     assert.ok(steps.length >= 3 && steps.length <= 6);
     for (const s of steps) {
       assert.ok(s.id && s.title && s.text);
-      assert.doesNotMatch(s.title + ' ' + s.text, /therap|\btreatments?\b|cure|diagnos|anxiety|depress|clinical/i);
+      // Only the approved playful phrase is exempt; everything else stays strict.
+      const text = (s.title + ' ' + s.text).replace(/give me a treat/gi, '');
+      assert.doesNotMatch(text, /therap|treat|cure|diagnos|anxiety|depress|clinical/i);
     }
   }
 });
