@@ -617,7 +617,7 @@ function Worry() {
     if (heart.kind === 'explicit' && heart.atPet) return refuse(lang, 'explicit');
     if (heart.kind) return sweetTalk(heart, lang);
     const tr = text.getBoundingClientRect();
-    const r = window.WorryEater.respond(words, S.userName, S.lang || 'en', S.petGender);
+    const r = window.WorryEater.respond(words, S.userName, S.lang || 'en', S.petGender, S.skin || 'smoke');
     window.play.insight('worry', r.topic); // the theme only, never the words
     withCompany(r);
     r.text = words;
