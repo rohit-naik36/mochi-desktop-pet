@@ -596,7 +596,13 @@
     return fallback === 'hinglish' && words.length <= 3 ? 'hinglish' : 'en';
   }
 
-  function respond(text, name, prefLang = 'en', gender = null) {
+  // The buddy's written reply from the response bank (worry-bank.js), for English worries only.
+  function fromBank(lang, skin, text, topic, heavy, name) {
+    if (lang !== 'en' || !skin || !root.WorryBank) return null;
+    try { return root.WorryBank.reply({ skin, text, topic, heavy, name }); } catch { return null; }
+  }
+
+  function respond(text, name, prefLang = 'en', gender = null, skin = null) {
     const detected = detectLang(text, prefLang);
     const otherScript = detected === 'other';
     const lang = otherScript ? prefLang : detected;
@@ -616,10 +622,16 @@
         return { topic: 'hopeless', lang, gentle: true, opener: '', reflect: fill(F.reflect), comfort: fill(F.comfort), helplines: HELPLINES, step: fill(F.step), ask: fill(F.ask), followups: ['breathe', 'thanks'] };
       }
       if (feel === 'good') {
-        return { topic: 'good', lang, celebrate: true, opener: pick(F.openers), reflect: fill(pick(F.reflects)).replace('{q}', shorten(text)), comfort: fill(pick(F.comfort)), step: fill(pick(F.steps)), ask: fill(pick(F.asks)), followups: ['jar', 'another', 'thanks'] };
+        const r = { topic: 'good', lang, celebrate: true, opener: pick(F.openers), reflect: fill(pick(F.reflects)).replace('{q}', shorten(text)), comfort: fill(pick(F.comfort)), step: fill(pick(F.steps)), ask: fill(pick(F.asks)), followups: ['jar', 'another', 'thanks'] };
+        const b = fromBank(lang, skin, text, 'good', false, (name || '').trim());
+        if (b) Object.assign(r, { comfort: b.text, ask: b.endsWithStep ? '' : r.ask, bank: b.situation });
+        return r;
       }
       const heavyLow = intensity(text) >= 2;
-      return { topic: 'low', lang, gentle: true, opener: '', reflect: fill(pick(F.reflects)), comfort: fill(pick(F.comfort)), step: fill(heavyLow ? F.lasting : pick(F.steps)), ask: fill(pick(F.asks)), followups: ['breathe', 'another', 'thanks'] };
+      const r = { topic: 'low', lang, gentle: true, opener: '', reflect: fill(pick(F.reflects)), comfort: fill(pick(F.comfort)), step: fill(heavyLow ? F.lasting : pick(F.steps)), ask: fill(pick(F.asks)), followups: ['breathe', 'another', 'thanks'] };
+      const b = fromBank(lang, skin, text, 'low', heavyLow, (name || '').trim());
+      if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow || !b.endsWithStep ? r.step : '', ask: b.endsWithStep ? '' : r.ask, bank: b.situation });
+      return r;
     }
     const id = topic ? topic.id : 'general';
     const src = L ? L[id] : (topic || GENERAL);
@@ -631,7 +643,7 @@
     }
     const heavyLead = L ? L.heavy : 'Okay, that sounds like a LOT. ';
     const prefix = otherScript ? (L ? L.otherLang : "I'm still learning that language, but I'm listening. ") : '';
-    return {
+    const r = {
       topic: id,
       lang,
       opener: pick(L ? L.openers : [...OPENERS, ...MORE.en.openers]),
@@ -641,6 +653,21 @@
       ask: fill(pick(src.asks)),
       followups: heavy ? ['breathe', 'another', 'thanks'] : ['another', 'breathe', 'thanks'],
     };
+    const b = otherScript ? null : fromBank(lang, skin, text, id, heavy, (name || '').trim());
+    if (b) {
+      const gentle = heavy || b.intensity === 'heavy'; // grief, job loss, exhaustion: no munching, no tasks
+      Object.assign(r, {
+        opener: gentle ? '' : r.opener,
+        reflect: '',
+        comfort: b.text,
+        step: gentle || b.endsWithStep ? '' : r.step,
+        gentle: gentle || r.gentle,
+        followups: gentle ? ['breathe', 'another', 'thanks'] : r.followups,
+        ask: b.endsWithStep ? '' : r.ask,
+        bank: b.situation,
+      });
+    }
+    return r;
   }
 
   root.WorryEater = { respond, classify, feeling, detectLang, HELPLINES_IN, HELPLINES, country: HERE };
