@@ -9,11 +9,12 @@ const SKINS = ['smoke', 'cinder', 'mist', 'dusk', 'hope'];
 const SITUATIONS = ['deadline', 'criticism', 'work_conflict', 'mistake', 'job_loss', 'impostor', 'stuck_bored', 'exhausted',
   'loneliness', 'relationships', 'grief', 'health_worry', 'money', 'sleep_late', 'exams_interviews', 'self_criticism',
   'future_uncertainty', 'good_news', 'bad_day', 'venting'];
-const all = () => SKINS.flatMap((s) => Object.values(Data[s]).flatMap((byLvl) => Object.values(byLvl).flat().map(([t]) => t)));
+const lines = (s) => SITUATIONS.flatMap((sit) => Object.values(Data[s][sit]).flat());
+const all = () => SKINS.flatMap((s) => [...lines(s).map(([t]) => t), ...Object.values(Data[s]._closers).flat()]);
 
 test('3,000 lines for each of the 5 buddies, in all 20 situations', () => {
   for (const s of SKINS) {
-    assert.deepStrictEqual(Object.keys(Data[s]).sort(), [...SITUATIONS].sort(), s);
+    assert.deepStrictEqual(Object.keys(Data[s]).filter((k) => k !== '_closers').sort(), [...SITUATIONS].sort(), s);
     let n = 0;
     for (const sit of SITUATIONS) for (const lines of Object.values(Data[s][sit])) n += lines.length;
     assert.strictEqual(n, 3000, s);
@@ -48,7 +49,7 @@ test("the reply is the chosen buddy's own line, and heavy worries get a heavy li
   for (const skin of SKINS) {
     const b = Bank.reply({ skin, text: 'my grandma passed away', topic: 'people', heavy: true, name: 'Asha' });
     const pool = Data[skin].grief.heavy.map(([t]) => t.replace(/\{n\}/g, ', Asha'));
-    assert.ok(pool.includes(b.text), skin);
+    assert.ok(pool.some((t) => b.text.startsWith(t)), skin);
     assert.strictEqual(b.intensity, 'heavy');
     assert.ok(!b.text.includes('{n}'));
   }
@@ -61,8 +62,9 @@ test('worry.js uses the bank for English worries and keeps one question at most'
     assert.ok(r.bank, 'bank used');
     assert.strictEqual(r.reflect, '');
     const pool = Object.values(Data.cinder[r.bank]).flat().map(([t]) => t.replace(/\{n\}/g, ', Sam'));
-    assert.ok(pool.includes(r.comfort), r.comfort);
-    assert.ok(!(r.comfort.trim().endsWith('?') && r.ask), 'no second question');
+    assert.ok(pool.some((t) => r.comfort.startsWith(t)), r.comfort);
+    assert.strictEqual(r.ask, '', 'no unrelated question');
+    assert.strictEqual(r.step, '', 'no unrelated tip');
   }
 });
 
@@ -88,5 +90,27 @@ test('heavy situations get no munching opener and no task', () => {
     assert.strictEqual(r.opener, '');
     assert.strictEqual(r.step, '');
     assert.strictEqual(r.gentle, true);
+  }
+});
+
+test('every heavy reply ends with staying, never stops at "that makes sense"', () => {
+  for (const skin of SKINS) for (let i = 0; i < 40; i++) {
+    const b = Bank.reply({ skin, text: 'I got laid off today', topic: 'work', heavy: true });
+    const closers = Data[skin]._closers.presence;
+    const hit = Data[skin].job_loss.heavy.find(([t]) => b.text.startsWith(t.replace(/\{n\}/g, '')));
+    assert.ok(hit, b.text);
+    const flags = hit[1];
+    if (!(flags & 1)) assert.ok(closers.some((c) => b.text.endsWith(c)), 'presence closer: ' + b.text);
+  }
+});
+
+test('venting gets a listening closer, good news gets none', () => {
+  for (let i = 0; i < 40; i++) {
+    const v = Bank.reply({ skin: 'mist', text: 'I just need to rant', topic: null });
+    assert.strictEqual(v.situation, 'venting');
+    const raw = Data.mist.venting.everyday.find(([t]) => v.text.startsWith(t.replace(/\{n\}/g, '')));
+    if (!(raw[1] & 1)) assert.ok(Data.mist._closers.listen.some((c) => v.text.endsWith(c)), v.text);
+    const g = Bank.reply({ skin: 'hope', text: 'yay', topic: 'good' });
+    assert.ok(Data.hope.good_news.light.some(([t]) => t.replace(/\{n\}/g, '') === g.text), 'no closer on good news');
   }
 });
