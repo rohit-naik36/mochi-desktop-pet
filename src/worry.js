@@ -630,7 +630,7 @@
       const heavyLow = intensity(text) >= 2;
       const r = { topic: 'low', lang, gentle: true, opener: '', reflect: fill(pick(F.reflects)), comfort: fill(pick(F.comfort)), step: fill(heavyLow ? F.lasting : pick(F.steps)), ask: fill(pick(F.asks)), followups: ['breathe', 'another', 'thanks'] };
       const b = fromBank(lang, skin, text, 'low', heavyLow, (name || '').trim());
-      if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow || !b.endsWithStep ? r.step : '', ask: b.endsWithStep ? '' : r.ask, bank: b.situation });
+      if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow ? r.step : '', ask: '', bank: b.situation }); // heavyLow keeps its 'talk to someone' note
       return r;
     }
     const id = topic ? topic.id : 'general';
@@ -660,10 +660,10 @@
         opener: gentle ? '' : r.opener,
         reflect: '',
         comfort: b.text,
-        step: gentle || b.endsWithStep ? '' : r.step,
+        step: '', // the bank line (and its closer) is the whole reply: no unrelated topic tip
         gentle: gentle || r.gentle,
         followups: gentle ? ['breathe', 'another', 'thanks'] : r.followups,
-        ask: b.endsWithStep ? '' : r.ask,
+        ask: '',
         bank: b.situation,
       });
     }

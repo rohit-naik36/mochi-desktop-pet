@@ -563,6 +563,7 @@ function Worry() {
     parts.reflect.textContent = r.reflect;
     parts.comfort.textContent = r.comfort + (r.ai ? ' ✨' : '');
     parts.step.textContent = r.step;
+    parts.step.classList.toggle('hidden', !r.step); // no empty 'Tiny next step' box
     parts.ask.textContent = r.ask || '';
     parts.helplines.innerHTML = '';
     parts.helplines.classList.toggle('hidden', !r.helplines);

@@ -44,10 +44,20 @@
     const order = opts.heavy ? ['heavy', 'everyday', 'light'] : ['everyday', 'light', 'heavy'];
     const intensity = order.find((lvl) => lines[lvl] && lines[lvl].length);
     if (!intensity) return null;
-    const [raw, endsWithStep] = pick(lines[intensity]);
+    const [raw, flags] = pick(lines[intensity]);
+    const opens = (flags & 1) === 1;
+    const lightens = (flags & 2) === 2;
+    // A line that stops after "that makes sense" gets a short closer in the buddy's own voice:
+    // staying with them on heavy worries, listening when they vent, a tiny optional door otherwise.
+    const closers = data[skin]._closers || {};
+    let closer = '';
+    if (situation === 'venting') closer = !opens && closers.listen ? pick(closers.listen) : '';
+    else if (situation === 'good_news') closer = '';
+    else if (intensity === 'heavy') closer = !opens && closers.presence ? pick(closers.presence) : '';
+    else if (!opens && !lightens && closers.door) closer = pick(closers.door);
     const name = String(opts.name || '').trim();
-    const text = raw.replace(/\{n\}/g, name ? ', ' + name : '');
-    return { text, endsWithStep: !!endsWithStep, situation, intensity };
+    const text = (raw + (closer ? ' ' + closer : '')).replace(/\{n\}/g, name ? ', ' + name : '');
+    return { text, endsWithStep: opens || (!!closer && intensity !== 'heavy' && situation !== 'venting'), situation, intensity };
   }
 
   root.WorryBank = { reply, situationFor, SKINS };
