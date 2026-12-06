@@ -17,6 +17,7 @@ const UpdaterRules = require('./updater-rules');
 const TourRules = require('./tour-rules');
 const Placement = require('./placement');
 const WindowOptions = require('./window-options');
+const MenuRules = require('./menu-rules');
 // The demo app only (see src/demo-flag.js): normal and Store builds leave
 // src/demo out of the package and never load it.
 const DEMO = require('./demo-flag').isDemo(require('../package.json'), app.isPackaged, process.env);
@@ -739,7 +740,7 @@ function buildMenu() {
       { label: M('quit'), click: () => app.quit() },
     ]);
   }
-  return Menu.buildFromTemplate([
+  const template = [
     { label: `${state.name}  ❤ ${Math.round(state.happiness)}  🍙 ${Math.round(100 - state.hunger)}  ⭐ ${state.stats.points}`, enabled: false },
     { label: M('worry'), ...tip('worry'), click: () => openPlay('worry') },
     { label: M('feed'), ...tip('feed'), click: () => send('action', 'feed') },
@@ -838,7 +839,9 @@ function buildMenu() {
     { label: M('help'), click: showHelp },
     { label: M('bringBack'), click: () => { const wa = workArea(); placeAt(wa.x + wa.width - WIN_W - 40, wa.y + wa.height - WIN_H); } },
     { label: M('quit'), click: () => app.quit() },
-  ]);
+  ];
+  // Mac tooltips sit where submenus open; leaf items keep theirs. Windows unchanged.
+  return Menu.buildFromTemplate(IS_MAC ? MenuRules.stripSubmenuTips(template) : template);
 }
 
 // Plain list of what each menu item does, since Windows menus can't show tooltips.
