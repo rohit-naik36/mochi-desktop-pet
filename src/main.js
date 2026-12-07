@@ -12,6 +12,10 @@ const Ai = require('./ai');
 const Apps = require('./apps');
 const Device = require('./device');
 const Idle = require('./idle');
+const VoicePerms = require('./voice/permissions');
+const VoiceHold = require('./voice/hold');
+const VoiceTranscript = require('./voice/transcript');
+const VoiceCharacters = require('./voice/characters');
 const Updater = require('./updater');
 const UpdaterRules = require('./updater-rules');
 const TourRules = require('./tour-rules');
@@ -76,6 +80,7 @@ const defaults = {
   silent: { auto: true, until: 0 }, // quiet on calls; until = manual silent mode end (ms)
   apps: false, // notice which app is in front (name only) for playful lines; off by default
   ai: { on: true }, // Smarter replies: the small model that ships with Mochi
+  voice: { on: false }, // optional voice input (English, push to talk); off by default
   tourDone: null, // first-run tour: null = not decided yet, false = to show, true = done or skipped
   autoUpdate: { enabled: true, noticeShown: false, lastCheck: 0 }, // Mac direct-download updater (src/updater.js)
 };
@@ -183,6 +188,7 @@ function openPlay(game) {
   playWin.webContents.on('console-message', (_e, level, msg) => process.env.MOCHI_DEBUG && level >= 2 && console.log('play error:', msg));
   playWin.on('closed', () => {
     playWin = null;
+    dropRecorder();
     if (hidingUntil) return; // stays hidden until it's ready to come back
     win.showInactive();
     send('action', 'play-closed');
@@ -203,6 +209,100 @@ ipcMain.handle('ai-reply', (_e, req = {}) => {
   if (!aiOn() || Ai.status().state !== 'ready' || !Ai.allowed(req.r, req.text)) return null;
   return Ai.reply({ text: req.text, lang: req.lang, name: state.userName, pet: state.name, skin: state.skin });
 });
+
+// ---------- voice input (optional, English, on this PC only) ----------
+
+// The voice module and its process load only after the user turns voice input on.
+// Mochi listens; it does not speak. Audio stays in memory: never saved, never sent.
+// The speech engine is pluggable and not shipped yet (see src/voice/engine.js),
+// so the mic is offered only when the engine and its models are already on this PC.
+let voice = null;
+let recorderWin = null;
+let holdOn = false;
+let wantHold = false;
+const playSender = (e) => !!playWin && !playWin.isDestroyed() && e.sender === playWin.webContents;
+const voiceDir = () => path.join(app.getPath('userData'), 'voice');
+const voiceAvailable = () => process.platform === 'win32' && require('./voice').available(voiceDir());
+function getVoice() {
+  if (!voice) voice = require('./voice').createVoice({ packDir: voiceDir() });
+  return voice;
+}
+function dropVoice() { if (voice) { voice.shutdown(); voice = null; } }
+
+const voicePolicy = VoicePerms.createPolicy({
+  recorderId: () => (recorderWin && !recorderWin.isDestroyed() ? recorderWin.webContents.id : null),
+  holdActive: () => holdOn,
+});
+const voiceReady = () => !!state.voice.on && voiceAvailable();
+const toPlay = (channel, payload) => { if (playWin && !playWin.isDestroyed()) playWin.webContents.send(channel, payload); };
+const toRecorder = (channel) => { if (recorderWin && !recorderWin.isDestroyed()) recorderWin.webContents.send(channel); };
+
+// Push-to-talk. The hidden recorder window is created on the first hold and
+// may use the microphone only while a hold is active (permissions.js).
+const hold = VoiceHold.createHold({
+  onStart: () => { holdOn = true; Calls.setPaused(true); toRecorder('rec-start'); },
+  onStop: () => { holdOn = false; Calls.setPaused(false); toRecorder('rec-stop'); },
+});
+function endHold() { hold.stop(); }
+
+function ensureRecorder() {
+  if (recorderWin && !recorderWin.isDestroyed()) return Promise.resolve();
+  recorderWin = new BrowserWindow({
+    show: false, width: 200, height: 100, skipTaskbar: true,
+    webPreferences: { preload: path.join(__dirname, 'recorder-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  const w = recorderWin;
+  w.on('closed', () => { if (recorderWin === w) recorderWin = null; endHold(); });
+  w.webContents.on('render-process-gone', () => endHold());
+  return w.loadFile(path.join(__dirname, 'recorder.html'));
+}
+function dropRecorder() {
+  endHold();
+  if (recorderWin && !recorderWin.isDestroyed()) recorderWin.destroy();
+  recorderWin = null;
+}
+
+ipcMain.handle('voice-ready', (e) => playSender(e) && voiceReady());
+ipcMain.on('voice-hold', async (e, on) => {
+  if (!playSender(e)) return;
+  wantHold = !!on;
+  if (!on) return endHold();
+  if (!voiceReady()) return toPlay('voice-error', 'failed');
+  try { await ensureRecorder(); } catch { return toPlay('voice-error', 'failed'); }
+  if (wantHold) hold.start(); // released while the window was loading: do nothing
+});
+const recorderSender = (e) => !!recorderWin && !recorderWin.isDestroyed() && e.sender === recorderWin.webContents;
+ipcMain.on('rec-error', (e, code) => {
+  if (!recorderSender(e)) return;
+  endHold();
+  toPlay('voice-error', ['no-mic', 'denied', 'busy'].includes(code) ? code : 'failed');
+});
+ipcMain.on('rec-done', async (e, samples) => {
+  if (!recorderSender(e)) return;
+  // Under 0.3 s is a tap, not speech. Samples stay in memory and are dropped after this call.
+  if (!(samples instanceof Float32Array) || samples.length < 16000 * 0.3 || samples.length > 16000 * 31) return toPlay('voice-transcript', '');
+  try {
+    const text = await getVoice().getHost().transcribe(samples);
+    toPlay('voice-transcript', VoiceTranscript.fixTranscript(text, [], VoiceCharacters.heardFixes()));
+  } catch { toPlay('voice-error', 'failed'); }
+});
+
+function setVoice(on) {
+  state.voice.on = !!on;
+  if (!on) { dropRecorder(); dropVoice(); }
+  saveState();
+  refreshTrayMenu();
+}
+
+function voiceItem(M) {
+  if (process.platform !== 'win32') return null; // Windows only for now
+  const ok = voiceAvailable();
+  return {
+    label: M('voice') + (ok ? '' : ' (' + M('voiceSoon') + ')'),
+    type: 'checkbox', checked: ok && !!state.voice.on, enabled: ok,
+    click: (i) => setVoice(i.checked),
+  };
+}
 
 // ---------- notice which app I'm in (opt-in) ----------
 
@@ -771,7 +871,7 @@ function buildMenu() {
     { label: M('board'), ...tip('board'), click: openBoard },
     { type: 'separator' },
     { label: M('settings'), submenu: [
-      ...[aiItem(M), updateItem(M)].filter(Boolean),
+      ...[aiItem(M), updateItem(M), voiceItem(M)].filter(Boolean),
       ...(Apps.supported() ? [appsItem(M)] : []),
       { label: state.teams ? '🏢 ' + state.teams.name : M('teams'), ...tip('teams'), click: openTeams },
       { type: 'separator' },
@@ -1026,7 +1126,9 @@ ipcMain.on('save-state', (_e, partial) => {
 app.on('web-contents-created', (_e, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', (e) => e.preventDefault());
-  contents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  // Denied for every window, except the hidden recorder during a push-to-talk hold.
+  contents.session.setPermissionRequestHandler((wc, perm, cb, details) => cb(voicePolicy.request(wc && wc.id, perm, details)));
+  contents.session.setPermissionCheckHandler((wc, perm, _origin, details) => voicePolicy.check(wc && wc.id, perm, details));
 });
 
 // Opened straight from the downloaded disk image, Mochi isn't installed and
@@ -1080,6 +1182,7 @@ if (!gotLock) {
     if (IS_MAC) app.dock?.hide();
     loadState();
     state.ai = { ...defaults.ai, ...state.ai };
+    state.voice = { on: !!(state.voice && state.voice.on) };
     Ai.init(state.ai, aiChanged);
     if (state.apps && Apps.supported()) Apps.start(onApp);
     autoJoin();
@@ -1118,6 +1221,6 @@ if (!gotLock) {
     powerMonitor.on('resume', reportActivity);
     powerMonitor.on('unlock-screen', reportActivity);
   });
-  app.on('before-quit', () => { Apps.stop(); saveState(); });
+  app.on('before-quit', () => { Apps.stop(); dropRecorder(); dropVoice(); saveState(); });
   app.on('window-all-closed', () => app.quit());
 }
