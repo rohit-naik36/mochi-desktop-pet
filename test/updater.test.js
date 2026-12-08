@@ -137,3 +137,74 @@ test('first run on the Mac build: notice first, no check until it is shown, once
   assert.strictEqual(state.autoUpdate.enabled, false);
   assert.strictEqual(state.autoUpdate.lastCheck, 0, 'off means no check');
 });
+
+test('shouldCheck: exact boundaries around the 24 hour rule and the future-time guard', () => {
+  // exactly one day ahead is still "just checked"; one ms more is bogus and allows a check
+  assert.strictEqual(R.shouldCheck({ ...on, lastCheck: NOW + R.DAY_MS }, NOW), false);
+  assert.strictEqual(R.shouldCheck({ ...on, lastCheck: NOW + R.DAY_MS + 1 }, NOW), true);
+  // checked this very instant
+  assert.strictEqual(R.shouldCheck({ ...on, lastCheck: NOW }, NOW), false);
+});
+
+test('shouldCheck: malformed saved data never enables a check before the notice or when off', () => {
+  assert.strictEqual(R.shouldCheck({ enabled: true, noticeShown: 'true', lastCheck: 0 }, NOW), false, 'notice flag must be exactly true');
+  assert.strictEqual(R.shouldCheck({ enabled: false, noticeShown: true, lastCheck: NaN }, NOW), false);
+  assert.strictEqual(R.shouldCheck('garbage', NOW), false);
+  assert.strictEqual(R.shouldCheck([], NOW), false);
+  // a non-boolean enabled falls back to the default (on), but only after the notice
+  assert.strictEqual(R.shouldCheck({ enabled: 'no', noticeShown: true, lastCheck: 0 }, NOW), true);
+  // a non-finite last check is treated as never checked
+  assert.strictEqual(R.shouldCheck({ ...on, lastCheck: NaN }, NOW), true);
+  assert.strictEqual(R.shouldCheck({ ...on, lastCheck: Infinity }, NOW), true);
+});
+
+test('normalize: non-object input is repaired and the input is not mutated', () => {
+  for (const bad of [undefined, 0, 'x', true, []]) {
+    assert.deepStrictEqual(R.normalize(bad), R.defaultSettings());
+  }
+  const saved = { enabled: false, noticeShown: true, lastCheck: 7, extra: 'kept out' };
+  const copy = { ...saved };
+  const n = R.normalize(saved);
+  assert.deepStrictEqual(saved, copy);
+  assert.deepStrictEqual(Object.keys(n).sort(), ['enabled', 'lastCheck', 'noticeShown'], 'unknown keys are dropped');
+  assert.notStrictEqual(R.defaultSettings(), R.defaultSettings(), 'defaults are a fresh object each time');
+});
+
+test('canAutoUpdate: truthy-but-not-true flags and a missing platform stay off', () => {
+  assert.strictEqual(R.canAutoUpdate({ mas: false, packaged: true }), false);
+  assert.strictEqual(R.canAutoUpdate({ platform: 'Darwin', mas: false, packaged: true }), false);
+  assert.strictEqual(R.canAutoUpdate({ platform: 'darwin', mas: 1, packaged: true }), false);
+  assert.strictEqual(R.canAutoUpdate({ platform: 'darwin', packaged: true }), true, 'mas unset means not a MAS build');
+  assert.strictEqual(R.canAutoUpdate({ platform: 'darwin', mas: false }), false, 'packaged unset means unpackaged');
+});
+
+test('updater options: only the minimal user-agent header is set', () => {
+  const o = R.updaterOptions('2.3.4');
+  assert.deepStrictEqual(Object.keys(o.requestHeaders), ['User-Agent']);
+  assert.strictEqual(o.requestHeaders['User-Agent'], 'Mochi/2.3.4');
+  assert.strictEqual(o.autoDownload, true);
+  assert.strictEqual(R.userAgent(undefined), 'Mochi/undefined'); // never throws; callers pass app.getVersion()
+});
+
+test('Updater.start with the switch off and the notice already shown makes no check', () => {
+  const state = { autoUpdate: { enabled: false, noticeShown: true, lastCheck: 0 } };
+  let saves = 0;
+  let noticed = false;
+  const ctx = {
+    app: { isPackaged: true, getVersion: () => '1.0.0', getPath: () => { throw new Error('must not be reached'); } },
+    platform: 'darwin', mas: false,
+    getState: () => state, saveState: () => { saves++; },
+    showNotice: () => { noticed = true; },
+  };
+  // start() reports it is running (the hourly timer is unref'd), but no check is recorded or made
+  // Use a fresh module copy so the "started" flag from other tests does not matter.
+  const modPath = require.resolve('../src/updater');
+  delete require.cache[modPath];
+  const Fresh = require('../src/updater');
+  try {
+    assert.strictEqual(Fresh.start(ctx), true);
+    assert.strictEqual(noticed, false, 'notice is not shown twice');
+    assert.strictEqual(saves, 0, 'no check attempt was recorded');
+    assert.strictEqual(state.autoUpdate.lastCheck, 0);
+  } finally { delete require.cache[modPath]; }
+});
