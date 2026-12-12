@@ -534,6 +534,22 @@ function Worry() {
     actions: document.getElementById('reply-actions'),
   };
 
+  // Push to talk (voice input on and engine present): hold the button, speak, release.
+  // The words land in the box for editing; nothing is sent by itself.
+  const mic = document.getElementById('worry-mic');
+  const micMsg = { 'no-mic': 'micMissing', denied: 'micBlocked', busy: 'micBusy', failed: 'voiceFailed' };
+  const holdOff = () => { mic.classList.remove('holding'); window.play.voice.hold(false); };
+  mic.onpointerdown = (e) => { e.preventDefault(); mic.classList.add('holding'); mic.setPointerCapture(e.pointerId); window.play.voice.hold(true); };
+  mic.onpointerup = holdOff;
+  mic.onpointercancel = holdOff;
+  window.addEventListener('blur', holdOff);
+  window.play.voice.onTranscript((t) => {
+    if (!t) return;
+    text.value = ((text.value ? text.value + ' ' : '') + t).slice(0, 280);
+    text.focus();
+  });
+  window.play.voice.onError((code) => { holdOff(); say(T(micMsg[code] || 'voiceFailed'), 4000); });
+
   const hint = document.getElementById('worry-hint');
   function askMode() {
     hint.classList.remove('hidden');
@@ -750,6 +766,8 @@ window.play.onAchievement((id) => {
 placePet(home.x, home.y);
 window.play.getState().then((s) => {
   S = s;
+  // Push to talk is offered only when voice is on and the engine is present.
+  if (S.voice && S.voice.on) window.play.voice.ready().then((ok) => { if (ok) document.getElementById('worry-mic').classList.remove('hidden'); });
   document.body.dataset.skin = s.skin || 'smoke';
   for (const b of document.querySelectorAll('#tabs button')) b.textContent = T('tabs.' + b.dataset.game);
   document.querySelector('#bubbles .hint').textContent = T('bubblesHint');
