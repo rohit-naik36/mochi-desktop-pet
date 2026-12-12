@@ -151,11 +151,16 @@ A separate app, **Mochi Demo**, runs a guided tour of Mochi for Teams: join the 
 ```
 npm run demo         # run the tour from the repo (throwaway data folder)
 npm run dist:demo    # build the installer into dist-demo/ (needs the model: node tools/fetch-model.mjs)
+npm run dist:demo:mac  # on a Mac: build the disk image into dist-demo/ (needs the model too)
 ```
 
 The "Build Mochi Demo" workflow builds the installer on Windows and keeps it as a workflow artifact. It is never a Release or Store package. The demo code lives in `src/demo/` and is left out of every other build; only `demo/electron-builder.yml` sets the flag (`src/demo-flag.js`). Two things are pretended in the tour, because they depend on the machine: a call starting (`src/calls.js`) and the keyboard going quiet (`src/idle.js`). The tray menu has Restart tour and Reset demo.
 
 Windows check before a client sees it: install on a clean user; run all eight steps; check the first worry reply works (and falls back to the written reply if the model is slow); Reset demo; uninstall; confirm a normal Mochi on the same laptop is untouched.
+
+**On a Mac.** The same workflow also builds a universal Mac disk image (`Mochi-Demo-<version>-mac.dmg`), the same way as Mochi for Mac: from any branch but main it is an unsigned test copy; a manual run on main also builds a signed and notarized copy with the `mac-signing` environment. Both are workflow artifacts only. Like Mochi, the demo has no Dock icon and lives in the menu bar; the menu bar icon has Demo tour, Restart tour and Reset demo. A Mac has no right-click by default, so the tour's notes say Control-click (or a two-finger click) instead. Mochi Pulse gets a Dock icon while it is open, so Command-Tab finds it.
+
+Mac check before a client sees it: open the disk image and move Mochi Demo to Applications (an unsigned test copy needs Control-click > Open, or System Settings > Privacy & Security > Open Anyway); run all eight steps; check Control-click and a two-finger click open Mochi's menu; check the first worry reply works; check Mochi Pulse fits the screen and shows in Command-Tab; Reset demo; quit from the menu bar; confirm a normal Mochi on the same Mac is untouched.
 
 ## Versions
 
