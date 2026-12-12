@@ -15,6 +15,8 @@ FORM_KEY = 'ef3faff8-b671-4d49-86a5-35d3ddb639c1'
 FORM_ATTR = f' data-key="{FORM_KEY}"' if FORM_KEY else ''
 STORE = 'https://apps.microsoft.com/detail/9P81ZJPTQ47Q'
 RELEASES = 'https://github.com/rohit-naik36/mochi-desktop-pet/releases/latest'
+# Signed and notarized Mac build. Bump with each release.
+MAC_DMG = 'https://github.com/rohit-naik36/mochi-desktop-pet/releases/download/v0.17.0/Mochi-0.17.0-mac.dmg'
 STUDIO = 'Little Smoke Studio'
 OWNER = 'Rohit Naik'
 COMPANY = 'Unorthologic LLP'
@@ -62,7 +64,7 @@ def page(path, title, desc, body, current=None, og_image='assets/img/og-image.pn
     canonical = SITE + '/' + ('' if path == 'index.html' else path)
     org = json.dumps({
         '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Mochi - Desk Buddy',
-        'operatingSystem': 'Windows 10, Windows 11', 'applicationCategory': 'LifestyleApplication',
+        'operatingSystem': 'Windows 10, Windows 11, macOS 13 or later', 'applicationCategory': 'LifestyleApplication',
         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'INR'},
         'publisher': {'@type': 'Organization', 'name': STUDIO, 'url': SITE}, 'url': SITE, 'downloadUrl': STORE,
     }) if path == 'index.html' else ''
@@ -362,12 +364,12 @@ pages['pricing.html'] = page('pricing.html', 'Pricing', 'Mochi is free for indiv
       <details><summary>Can we try it first?</summary><div><p>Yes. We start with a pilot for one team so you can see how people use it before rolling it out.</p></div></details>
     </div></section>''', current='pricing.html')
 
-pages['download.html'] = page('download.html', 'Download Mochi', 'Download Mochi free from the Microsoft Store for Windows 10 and Windows 11.',
-    hero('Download', 'Get your buddy', 'Mochi is free on the Microsoft Store. It installs in a few seconds and updates itself.', f'<div class="cta-row">{store_btn()}</div>') +
+pages['download.html'] = page('download.html', 'Download Mochi', 'Download Mochi free for Windows 10 and 11 from the Microsoft Store, or for Mac from our website.',
+    hero('Download', 'Get your buddy', 'Mochi is free for Windows and Mac. It installs in a few seconds and updates itself.', f'<div class="cta-row">{store_btn()}<a class="btn btn-ghost" href="{MAC_DMG}" rel="noopener">Download for Mac</a></div>') +
     f'''<section style="padding-top:24px"><div class="wrap grid-3">
-      <div class="panel stack"><h3>System requirements</h3><dl class="kv"><dt>Windows</dt><dd>Windows 10 or 11, 64-bit</dd><dt>Space</dt><dd>About 400 MB</dd><dt>Internet</dt><dd>Only to install. Mochi runs offline.</dd></dl></div>
-      <div class="panel stack"><h3>After you install</h3><p class="muted">Mochi appears near the bottom of your screen and asks what to call you. Right-click it, or the tray icon, for the menu.</p></div>
-      <div class="panel stack"><h3>Direct download</h3><p class="muted">Can't use the Store? Get the installer from our <a href="{RELEASES}" rel="noopener">releases page</a>. Windows may show an "unknown publisher" warning for it, because only the Store version is signed.</p></div>
+      <div class="panel stack"><h3>System requirements</h3><dl class="kv"><dt>Windows</dt><dd>Windows 10 or 11, 64-bit</dd><dt>Mac</dt><dd>macOS 13 Ventura or later, Apple silicon or Intel</dd><dt>Space</dt><dd>About 400 MB</dd><dt>Internet</dt><dd>Only to install. Mochi runs offline.</dd></dl></div>
+      <div class="panel stack"><h3>After you install</h3><p class="muted">Mochi appears near the bottom of your screen and asks what to call you. Right-click it, or the tray icon (the menu bar icon on a Mac), for the menu. On a Mac, open the downloaded file and drag Mochi into Applications.</p></div>
+      <div class="panel stack"><h3>Direct download</h3><p class="muted">Can't use the Store? Get the installer from our <a href="{RELEASES}" rel="noopener">releases page</a>. Windows may show an "unknown publisher" warning for it, because only the Store version is signed. The Mac version is signed and notarized by Apple, so it opens without a warning.</p></div>
     </div></section>
     <section><div class="wrap split">
       <div class="stack"><h2>How to play with your buddy</h2><dl class="kv"><dt>Click</dt><dd>Pet it</dd><dt>Double-click</dt><dd>Give it a snack</dd><dt>Drag</dt><dd>Carry it anywhere on screen</dd><dt>Right-click</dt><dd>Open the menu: buddies, play, focus, reminders, language and more</dd></dl></div>
@@ -413,13 +415,13 @@ pages['about.html'] = page('about.html', 'About', f'Mochi is made by {STUDIO} in
 faqs = [
     ('The app', [
         ('Is Mochi free?', 'Yes. The personal app is free on the Microsoft Store, with no ads and no account.'),
-        ('Which computers does it run on?', 'Windows 10 and Windows 11, 64-bit. Mac and phone versions are not available yet.'),
+        ('Which computers does it run on?', 'Windows 10 and Windows 11, 64-bit, and Macs with macOS 13 Ventura or later, on Apple silicon or Intel. <a href="download.html">Download it here.</a> A phone version is not available yet.'),
         ('Will Mochi get in the way of my work?', 'It sits at the bottom of your screen and you can drag it anywhere. Turn off wandering, turn off any reminder, or start a focus session and it stays quiet until your break.'),
         ('How do I change buddies, language or my name?', 'Right-click your buddy, or the tray icon, and use the menu.'),
-        ('How do I uninstall it?', 'Open Windows Settings, go to Apps, find Mochi and choose Uninstall.'),
+        ('How do I uninstall it?', 'On Windows, open Settings, go to Apps, find Mochi and choose Uninstall. On a Mac, quit Mochi from its menu bar icon and drag it from Applications to the Bin.'),
     ]),
     ('Privacy and safety', [
-        ('Does Mochi send my data anywhere?', 'No. Mochi makes no network requests. Everything it remembers stays in one file on your computer, and worries are never saved.'),
+        ('Does Mochi send my data anywhere?', 'No. Everything Mochi remembers stays in one file on your computer, and worries are never saved. The only network request is a daily update check on the Mac version from our website, which you can turn off in Settings. <a href="privacy.html">Read the privacy policy.</a>'),
         ('Is Mochi a therapist?', 'No. Mochi is a friendly companion. When someone is struggling it shares free helplines like Tele-MANAS 14416. <a href="safety.html">Read more about safety.</a>'),
         ('Can my employer see what I type into Mochi?', 'No. Even with Mochi for teams, worries, moods and gratitude notes stay on your laptop. Companies only see anonymous team totals.'),
     ]),
@@ -428,7 +430,7 @@ faqs = [
         ('Do you offer a pilot?', 'Yes. We usually start with one team for four weeks.'),
     ]),
 ]
-pages['faq.html'] = page('faq.html', 'FAQ', 'Answers to common questions about Mochi: price, Windows versions, privacy, safety and Mochi for teams.',
+pages['faq.html'] = page('faq.html', 'FAQ', 'Answers to common questions about Mochi: price, Windows and Mac versions, privacy, safety and Mochi for teams.',
     hero('FAQ', 'Questions, answered', f'Can\'t find what you need? <a href="contact.html">Get in touch</a>.') +
     '<section style="padding-top:12px"><div class="wrap faq" style="max-width:820px">' +
     ''.join(f'<h2>{g}</h2>' + ''.join(f'<details><summary>{q}</summary><div><p>{a}</p></div></details>' for q, a in qs) for g, qs in faqs) +
