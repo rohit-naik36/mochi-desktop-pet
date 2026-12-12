@@ -71,6 +71,10 @@ test('Pulse builds for a Mac like Mochi does, and only as a workflow artifact', 
   for (const f of mac.match(/entitlements(?:Inherit)?: (\S+)/g).map((l) => l.split(': ')[1])) {
     assert.ok(fs.existsSync(path.join(root, f)), f);
   }
+  // A files list of only "!" patterns makes electron-builder pack the whole repo.
+  const files = mac.slice(mac.indexOf('files:')).split('\n').slice(1).filter((l) => /^\s+- /.test(l));
+  assert.ok(files.some((l) => /- pulse\/\*\*\/\*/.test(l)), 'the Mac file list names pulse/ itself');
+  assert.ok(files.some((l) => /"!node_modules\/\*\*"/.test(l)));
   assert.match(pkg.scripts['dist:pulse:mac'], /--config pulse\/electron-builder\.yml --mac --publish never/);
 
   const wf = read('.github/workflows/build-pulse.yml');

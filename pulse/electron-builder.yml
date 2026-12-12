@@ -39,7 +39,13 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   # Pulse uses no npm packages, and Mochi's native AI library would only get
-  # in the way of the universal (two-chip) build.
-  files: ["!node_modules/**"]
+  # in the way of the universal (two-chip) build. The pulse/ patterns are
+  # repeated on purpose: a list of only "!" patterns makes electron-builder
+  # add everything ("**/*"), which packed the whole repo into the app.
+  files:
+    - pulse/**/*
+    - "!pulse/tools/**"
+    - "!pulse/electron-builder.yml"
+    - "!node_modules/**"
 dmg:
   title: Mochi Pulse
