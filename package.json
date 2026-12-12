@@ -13,6 +13,7 @@
     "demo": "node tools/run-demo.js",
     "dist:demo": "electron-builder --config demo/electron-builder.yml --win nsis --publish never",
     "dist:demo:mac": "electron-builder --config demo/electron-builder.yml --mac --publish never",
+    "dist:pulse:mac": "electron-builder --config pulse/electron-builder.yml --mac --publish never",
     "test": "node --test test/*.test.js"
   },
   "author": "Rohit Naik",

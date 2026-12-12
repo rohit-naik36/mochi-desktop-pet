@@ -21,3 +21,12 @@ for demos.
 Build on Windows (or run the "Build Mochi Pulse" workflow):
 
     npx electron-builder --config pulse/electron-builder.yml --win nsis portable
+
+Build on a Mac (or run the same workflow, which also builds a universal Mac
+disk image: an unsigned test copy from branches and pull requests, signed and
+notarized only on a manual run from main):
+
+    npm run dist:pulse:mac
+
+On a Mac, Pulse has the standard menus (so Command-V pastes the Pulse key and
+Command-Q quits) and its window fits a 13-inch screen.

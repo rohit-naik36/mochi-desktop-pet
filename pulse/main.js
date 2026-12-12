@@ -2,19 +2,25 @@
 // itself, so the people who use Mochi never have an HR view on their
 // laptop. It shows team totals only (sample data until a company's real
 // totals are connected).
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, screen, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-app.setAppUserModelId('com.mochi.pulse');
+const IS_MAC = process.platform === 'darwin';
+
+// Windows only: Electron has no setAppUserModelId on a Mac.
+if (process.platform === 'win32') app.setAppUserModelId('com.mochi.pulse');
 
 // Base address of the Teams server's functions (see server/ADMIN.md).
 const SERVER = 'https://duxpvnvjylrzriqvbjqo.supabase.co/functions/v1';
 
 function open() {
+  // Laid out for 1320 x 900, which is taller than a 13-inch MacBook Air's
+  // screen: keep the whole window on the screen.
+  const wa = screen.getPrimaryDisplay().workArea;
   const win = new BrowserWindow({
-    width: 1320,
-    height: 900,
+    width: Math.max(420, Math.min(1320, wa.width - 40)),
+    height: Math.max(500, Math.min(900, wa.height - 40)),
     minWidth: 420,
     minHeight: 500,
     title: 'Mochi Pulse',
@@ -31,6 +37,15 @@ function open() {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+}
+
+// The standard Mac menus, with nothing that opens a window or a web page.
+function macMenu(name) {
+  return [
+    { label: name, submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }] },
+    { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
+    { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'close' }] },
+  ];
 }
 
 // Reports: HR picks where to save. Only a plain file name comes from the page.
@@ -64,11 +79,17 @@ ipcMain.handle('save-csv', async (e, name, text) => {
   return true;
 });
 
-Menu.setApplicationMenu(null);
+// Windows: no menu bar. A Mac always shows one, and without the standard
+// menus Command-V (pasting the Pulse key), Command-C and Command-Q do nothing
+// (set once the app is ready, below).
+if (!IS_MAC) Menu.setApplicationMenu(null);
 app.on('web-contents-created', (_e, wc) => wc.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false)));
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
-  app.whenReady().then(open);
+  app.whenReady().then(() => {
+    if (IS_MAC) Menu.setApplicationMenu(Menu.buildFromTemplate(macMenu(app.name)));
+    open();
+  });
   app.on('window-all-closed', () => app.quit());
 }

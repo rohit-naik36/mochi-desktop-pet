@@ -1,5 +1,6 @@
 # Builds Mochi Pulse, the HR app, from this repo:
 #   npx electron-builder --config pulse/electron-builder.yml --win nsis portable
+#   npm run dist:pulse:mac   (on a Mac)
 appId: com.mochi.pulse
 productName: Mochi Pulse
 copyright: Copyright © 2026 Unorthologic LLP
@@ -23,6 +24,22 @@ nsis:
   shortcutName: Mochi Pulse
 portable:
   artifactName: Mochi-Pulse-Portable-${version}.exe
+# Mac: signed and notarized the same way as Mochi for Mac (package.json
+# "build.mac"). Universal (Apple silicon and Intel). Unlike Mochi, Pulse is a
+# normal window app, so it keeps its Dock icon.
 mac:
   icon: pulse/icon.png
   category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [universal]
+  artifactName: Mochi-Pulse-${version}-mac.${ext}
+  minimumSystemVersion: "13.0"
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Pulse uses no npm packages, and Mochi's native AI library would only get
+  # in the way of the universal (two-chip) build.
+  files: ["!node_modules/**"]
+dmg:
+  title: Mochi Pulse
