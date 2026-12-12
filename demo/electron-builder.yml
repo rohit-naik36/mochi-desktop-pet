@@ -42,3 +42,23 @@ nsis:
   runAfterFinish: true
   shortcutName: Mochi Demo
   artifactName: Mochi-Demo-Setup-${version}.exe
+# Mac: built like Mochi for Mac (package.json "build.mac"), so the same
+# signing and notarizing works: universal (Apple silicon and Intel), hardened
+# runtime, and no Dock icon (Mochi lives in the menu bar).
+#   npm run dist:demo:mac   (or the "Build Mochi Demo" workflow's Mac jobs)
+mac:
+  icon: build/icon-mac.png
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [universal]
+  artifactName: Mochi-Demo-${version}-mac.${ext}
+  minimumSystemVersion: "13.0"
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    LSUIElement: true
+  x64ArchFiles: Contents/Resources/app.asar.unpacked/node_modules/**
+dmg:
+  title: Mochi Demo

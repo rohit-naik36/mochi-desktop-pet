@@ -1094,7 +1094,7 @@ if (!gotLock) {
     } });
     maybeStartTour(); // normally waits for the name question; also covers a restart mid-way
     if (Demo) Demo.init({
-      app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle,
+      app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle, platform: process.platform,
       getState: () => state, statePath, send, saveState, refreshTrayMenu, teamsChanged,
       openTeams, openPlay, joinCompany, checkCall, teamsOn, warmAi: () => { if (aiOn()) Ai.warm(); },
     });

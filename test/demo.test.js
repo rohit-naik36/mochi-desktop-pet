@@ -233,3 +233,115 @@ test('another company on this laptop is never overwritten by the tour', async ()
     assert.strictEqual(state.teams.id, 'real-co');
   } finally { Module._load = load; }
 });
+
+// ---- Mochi Demo on a Mac ----
+
+const { notesFor } = require('../src/demo/steps');
+
+test('the demo builds for a Mac like Mochi does: universal, hardened, menu bar only', () => {
+  const y = read('demo/electron-builder.yml');
+  const mac = y.slice(y.indexOf('\nmac:'));
+  assert.ok(y.includes('\nmac:'), 'demo/electron-builder.yml has a mac section');
+  assert.match(mac, /target: dmg/);
+  assert.match(mac, /arch: \[universal\]/);
+  assert.match(mac, /artifactName: Mochi-Demo-\$\{version\}-mac\.\$\{ext\}/);
+  assert.match(mac, /hardenedRuntime: true/);
+  assert.match(mac, /LSUIElement: true/, 'no Dock icon, like Mochi');
+  assert.match(mac, /x64ArchFiles: Contents\/Resources\/app\.asar\.unpacked\/node_modules\/\*\*/, 'same as Mochi, for the on-device model');
+  for (const f of mac.match(/entitlements(?:Inherit)?: (\S+)/g).map((l) => l.split(': ')[1])) {
+    assert.ok(fs.existsSync(path.join(root, f)), `entitlements file exists: ${f}`);
+  }
+  assert.ok(fs.existsSync(path.join(root, (mac.match(/icon: (\S+)/) || [])[1] || 'missing')), 'mac icon exists');
+  // The same Mac settings as Mochi itself, so signing and notarizing behave the same.
+  const m = pkg.build.mac;
+  assert.ok(mac.includes(`minimumSystemVersion: "${m.minimumSystemVersion}"`));
+  assert.ok(mac.includes(`entitlements: ${m.entitlements}`));
+  assert.match(pkg.scripts['dist:demo:mac'], /--config demo\/electron-builder\.yml --mac --publish never/);
+});
+
+test('the Mac demo is signed only on main, and the unsigned copy never sees a secret', () => {
+  const wf = read('.github/workflows/build-demo.yml');
+  const job = (name) => {
+    const start = wf.indexOf(`\n  ${name}:\n`);
+    assert.ok(start > 0, `job ${name} exists`);
+    const rest = wf.slice(start + 1);
+    const next = rest.slice(1).search(/\n  [a-z-]+:\n/);
+    return next < 0 ? rest : rest.slice(0, next + 1);
+  };
+  const unsigned = job('mac');
+  assert.match(unsigned, /runs-on: macos-latest/);
+  assert.match(unsigned, /if: github\.ref != 'refs\/heads\/main'/);
+  assert.ok(!/secrets\./.test(unsigned), 'the unsigned job uses no secrets');
+  assert.ok(!/environment:/.test(unsigned));
+  assert.match(unsigned, /CSC_IDENTITY_AUTO_DISCOVERY: "false"/);
+  assert.match(unsigned, /tools\/fetch-model\.mjs/, 'the Mac demo carries the on-device model');
+
+  const signed = job('mac-signed');
+  assert.match(signed, /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(signed, /environment: mac-signing/);
+  assert.match(signed, /xcrun stapler validate/, 'notarization is checked');
+  assert.ok(!/actions\/cache/.test(signed), 'the signing job does not restore a cache');
+  for (const j of [unsigned, signed]) assert.match(j, /npm test/);
+});
+
+test('on a Mac the tour teaches Control-click and the menu bar; Windows wording is unchanged', () => {
+  const mac = notesFor('darwin');
+  const win = notesFor('win32');
+  assert.deepStrictEqual(Object.keys(mac).sort(), Object.keys(win).sort());
+  for (const t of Object.values(mac)) assert.ok(!/right-click|right click|by the clock|taskbar/i.test(t), t);
+  assert.match(mac.meet, /Control-click/);
+  assert.match(mac.meet, /two fingers/);
+  assert.match(mac.joinedElsewhere, /menu bar/);
+  assert.match(mac.break, /Control-click/);
+  assert.match(mac.hint, /Demo tour/);
+  assert.strictEqual(win.meet, 'Say hello, then go on.');
+  assert.strictEqual(win.joinedElsewhere, 'This laptop is joined to a real company. Choose Reset demo from the Mochi menu first.');
+  assert.strictEqual(win.break, 'Click Done on the reminder. Then open Mochi for Teams: the real breaks count goes up.');
+  assert.strictEqual(win.hint, '', 'the Windows tour panel looks as before');
+  assert.strictEqual(notesFor('linux'), win);
+});
+
+test('the Pulse window fits a 13-inch MacBook Air and keeps its size on a big screen', () => {
+  assert.deepStrictEqual(Demo.pulseSize({ width: 1920, height: 1040 }), { width: 1320, height: 900 });
+  const air = Demo.pulseSize({ width: 1470, height: 919 }); // 13-inch Air, default scaling, menu bar taken off
+  assert.ok(air.width <= 1470 - 40 && air.height <= 919 - 40, JSON.stringify(air));
+  assert.deepStrictEqual(Demo.pulseSize({ width: 300, height: 300 }), { width: 420, height: 500 }, 'never below the minimum');
+});
+
+test('on a Mac the tour uses Mac wording, and Pulse has a Dock icon only while open', async () => {
+  const Module = require('module');
+  const { handlers, log, ctx, fakeElectron } = standIn();
+  ctx.platform = 'darwin';
+  ctx.app.dock = { show() { log.push(['dock', 'show']); }, hide() { log.push(['dock', 'hide']); } };
+  let closed = null;
+  const made = [];
+  fakeElectron.BrowserWindow = function (opts) {
+    made.push(opts);
+    return { setMenu() {}, setAlwaysOnTop() {}, loadFile() {}, on(ev, fn) { if (ev === 'closed') closed = fn; }, isDestroyed: () => false, show() {}, focus() {}, webContents: { on() {}, setWindowOpenHandler() {}, send() {} } };
+  };
+  const load = Module._load;
+  Module._load = function (request, ...rest) { return request === 'electron' ? fakeElectron : load.call(this, request, ...rest); };
+  try {
+    Demo.init(ctx);
+    assert.match(await handlers['demo-hint'](), /menu bar/);
+    assert.match((await handlers['demo-run']({}, 'meet')).note, /Control-click/);
+    assert.strictEqual((await handlers['demo-run']({}, 'pulse')).ok, true);
+    assert.deepStrictEqual(log.filter((e) => e[0] === 'dock'), [['dock', 'show']]);
+    assert.ok(made[0].width <= 1320 && made[0].height <= 900);
+    closed();
+    assert.deepStrictEqual(log.filter((e) => e[0] === 'dock'), [['dock', 'show'], ['dock', 'hide']]);
+  } finally { Module._load = load; }
+
+  // Windows: no Dock calls, original wording.
+  const w = standIn();
+  w.ctx.platform = 'win32';
+  w.ctx.app.dock = { show() { w.log.push(['dock']); }, hide() { w.log.push(['dock']); } };
+  Module._load = function (request, ...rest) { return request === 'electron' ? w.fakeElectron : load.call(this, request, ...rest); };
+  try {
+    Demo.init(w.ctx);
+    assert.strictEqual(await w.handlers['demo-hint'](), '');
+    assert.strictEqual((await w.handlers['demo-run']({}, 'meet')).note, 'Say hello, then go on.');
+    await w.handlers['demo-run']({}, 'pulse');
+    assert.ok(!w.log.some((e) => e[0] === 'dock'));
+  } finally { Module._load = load; }
+});

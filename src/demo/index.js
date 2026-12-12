@@ -7,7 +7,7 @@
 // ever sent: the demo company never talks to a server.
 const path = require('path');
 const fs = require('fs');
-const { STEPS, SAMPLE_WORRY } = require('./steps');
+const { STEPS, SAMPLE_WORRY, notesFor } = require('./steps');
 const { seedWeek } = require('./seed');
 
 const CALL_MS = 40_000;          // long enough to count as a one-minute call
@@ -18,13 +18,14 @@ let tourWin = null;
 let pulseWin = null;
 let callOn = false;
 let worryArmed = false;
+let notes = notesFor(process.platform);
 
 // The sample worry, only for the one time the tour opens Feed me a worry.
 function worryText() { return worryArmed ? SAMPLE_WORRY : ''; }
 
 function ensureJoined() {
   const s = ctx.getState();
-  if (s.teams && !s.teams.demo) return { ok: false, note: 'This laptop is joined to a real company. Choose Reset demo from the Mochi menu first.' };
+  if (s.teams && !s.teams.demo) return { ok: false, note: notes.joinedElsewhere };
   if (!s.teams) ctx.joinCompany(ctx.Company.lookup(ctx.Company.DEMO_CODE));
   ctx.warmAi();
   return { ok: true };
@@ -33,7 +34,7 @@ function ensureJoined() {
 const steps = {
   async meet() {
     ctx.send('action', 'pet');
-    return { ok: true, note: 'Say hello, then go on.' };
+    return { ok: true, note: notes.meet };
   },
 
   async join() {
@@ -72,7 +73,7 @@ const steps = {
     ctx.Idle.setOverride(() => 60);
     setTimeout(() => ctx.Idle.setOverride(null), BREAK_WINDOW_MS).unref();
     ctx.send('action', 'demo-nudge-water');
-    return { ok: true, note: 'Click Done on the reminder. Then open Mochi for Teams: the real breaks count goes up.' };
+    return { ok: true, note: notes.break };
   },
 
   async bigcall() {
@@ -105,9 +106,10 @@ const steps = {
   async pulse() {
     if (pulseWin && !pulseWin.isDestroyed()) { pulseWin.show(); pulseWin.focus(); return { ok: true, note: 'Mochi Pulse is open.' }; }
     const { BrowserWindow, shell } = require('electron');
+    const size = pulseSize(ctx.screen.getPrimaryDisplay().workArea);
     pulseWin = new BrowserWindow({
-      width: 1320,
-      height: 900,
+      ...size,
+      center: true,
       minWidth: 420,
       minHeight: 500,
       title: 'Mochi Pulse (sample data)',
@@ -124,10 +126,29 @@ const steps = {
       return { action: 'deny' };
     });
     pulseWin.loadFile(path.join(__dirname, '..', '..', 'pulse', 'index.html'), { query: { sample: '1' } });
-    pulseWin.on('closed', () => { pulseWin = null; });
+    // Mochi has no Dock icon on a Mac. Pulse gets one while it is open, so
+    // it can be found again with Command-Tab, like its taskbar button on Windows.
+    const dock = isMac() && ctx.app.dock;
+    if (dock) dock.show();
+    pulseWin.on('closed', () => {
+      pulseWin = null;
+      if (dock) dock.hide();
+    });
     return { ok: true, note: 'Mochi Pulse opened with the sample company.' };
   },
 };
+
+function isMac() { return (ctx && ctx.platform ? ctx.platform : process.platform) === 'darwin'; }
+
+// Pulse is laid out for 1320 x 900, which is taller than the screen of a
+// 13-inch MacBook Air. Keep the whole window on the screen it opens on.
+function pulseSize(workArea) {
+  const wa = workArea || { width: 1320, height: 900 };
+  return {
+    width: Math.max(420, Math.min(1320, wa.width - 40)),
+    height: Math.max(500, Math.min(900, wa.height - 40)),
+  };
+}
 
 function openTour() {
   if (tourWin && !tourWin.isDestroyed()) { tourWin.show(); tourWin.focus(); return; }
@@ -135,7 +156,7 @@ function openTour() {
   const wa = ctx.screen.getPrimaryDisplay().workArea;
   tourWin = new BrowserWindow({
     width: 380,
-    height: 340,
+    height: isMac() ? 390 : 340, // room for the Mac's longer notes and the menu bar hint
     x: wa.x + 24,
     y: wa.y + 24,
     title: 'Mochi Demo tour',
@@ -195,7 +216,9 @@ function init(context) {
   worryArmed = false;
   tourWin = null;
   pulseWin = null;
+  notes = notesFor(ctx.platform || process.platform);
   ctx.ipcMain.handle('demo-steps', () => STEPS.map(({ id, title, text, button }) => ({ id, title, text, button })));
+  ctx.ipcMain.handle('demo-hint', () => notes.hint);
   ctx.ipcMain.handle('demo-run', async (_e, id) => {
     const run = STEPS.some((s) => s.id === id) && steps[id];
     if (!run) return { ok: false, note: 'Unknown step.' };
@@ -207,4 +230,4 @@ function init(context) {
   setTimeout(openTour, 2500).unref();
 }
 
-module.exports = { init, menuItems, worryText, handlerIds: () => Object.keys(steps) };
+module.exports = { init, menuItems, worryText, pulseSize, handlerIds: () => Object.keys(steps) };

@@ -15,4 +15,26 @@ const STEPS = [
 // company contacts without being alarming in front of a client.
 const SAMPLE_WORRY = 'The deadline moved to Friday again and I keep thinking, what’s the point?';
 
-module.exports = { STEPS, SAMPLE_WORRY };
+// The notes the tour shows after a button, where they differ by computer. A
+// Mac has no right-click by default and no Dock icon, so the Mac wording
+// teaches Control-click (or a two-finger click) and the menu bar, like the
+// first-run tour in normal builds (src/tour-rules.js). The Windows wording is
+// the original tour's, unchanged.
+const WIN_NOTES = {
+  meet: 'Say hello, then go on.',
+  joinedElsewhere: 'This laptop is joined to a real company. Choose Reset demo from the Mochi menu first.',
+  break: 'Click Done on the reminder. Then open Mochi for Teams: the real breaks count goes up.',
+  hint: '',
+};
+const MAC_NOTES = {
+  meet: 'Say hello. Control-click Mochi, or click it with two fingers, to open its menu. Then go on.',
+  joinedElsewhere: 'This Mac is joined to a real company. Choose Reset demo from Mochi’s icon in the menu bar first.',
+  break: 'Click Done on the reminder. Then Control-click Mochi and choose the company’s name to open Mochi for Teams: the real breaks count goes up.',
+  hint: 'Closed this panel? Choose Demo tour from Mochi’s icon in the menu bar.',
+};
+
+function notesFor(platform) {
+  return platform === 'darwin' ? MAC_NOTES : WIN_NOTES;
+}
+
+module.exports = { STEPS, SAMPLE_WORRY, notesFor };
