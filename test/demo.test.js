@@ -237,9 +237,11 @@ test('another company on this laptop is never overwritten by the tour', async ()
 // ---- Mochi Demo on a Mac ----
 
 const { notesFor } = require('../src/demo/steps');
+// Windows checkouts can have CRLF line endings; the checks below read lines.
+const readLf = (p) => read(p).replace(/\r\n/g, '\n');
 
 test('the demo builds for a Mac like Mochi does: universal, hardened, menu bar only', () => {
-  const y = read('demo/electron-builder.yml');
+  const y = readLf('demo/electron-builder.yml');
   const mac = y.slice(y.indexOf('\nmac:'));
   assert.ok(y.includes('\nmac:'), 'demo/electron-builder.yml has a mac section');
   assert.match(mac, /target: dmg/);
@@ -260,7 +262,7 @@ test('the demo builds for a Mac like Mochi does: universal, hardened, menu bar o
 });
 
 test('the Mac demo is signed only on main, and the unsigned copy never sees a secret', () => {
-  const wf = read('.github/workflows/build-demo.yml');
+  const wf = readLf('.github/workflows/build-demo.yml');
   const job = (name) => {
     const start = wf.indexOf(`\n  ${name}:\n`);
     assert.ok(start > 0, `job ${name} exists`);

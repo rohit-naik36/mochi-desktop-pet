@@ -5,7 +5,7 @@ const path = require('path');
 const Module = require('module');
 
 const root = path.join(__dirname, '..');
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts can have CRLF
 const pkg = JSON.parse(read('package.json'));
 
 // Load pulse/main.js against a stand-in for Electron, as if on `platform`.
