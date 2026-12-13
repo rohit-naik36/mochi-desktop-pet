@@ -1,8 +1,10 @@
 // Each buddy's lines for the light moments outside "Feed me a worry": asking to play, sulking
 // when a reminder is ignored, and catching a fake Done or a slip in focus time. Separate from the
-// worry catalogue (worry-bank-data.js). `lines` are written whole; `flair` holds the buddy's own
-// little action beats (pre) and asides (post) that moments-bank.js adds to some of them, so each
-// buddy has well over 1,500 combinations. English only. Built from the bank's text files; edit
+// worry catalogue (worry-bank-data.js). `lines` are written whole, including the cheer after a
+// real Done; `flair` holds the buddy's own action beats (pre) and asides (post) that moments-bank.js
+// adds to some of them, so each buddy has well over 1,500 combinations. The asides lean on small,
+// kind nudges to finish the task: a tiny first step, keeping your word, an open loop, who you are,
+// a fresh start. Never guilt or shame. English only. Built from the bank's text files; edit
 // the lines here directly if you need to.
 (function (root) {
   root.MomentsBankData = {
@@ -81,6 +83,57 @@
     "You've been a very good worker. Good workers get to play 🫧",
     "*waves a wisp* Over here! The fun is over here!",
     "I'm not saying the work is boring. I'm just saying bubbles are less boring."
+   ],
+   "water.done": [
+    "*happy wiggle* You did it! That's what people who look after themselves do 💛",
+    "Yay{n}! Your brain just got a little refill. I can tell, you're glowing 🥺",
+    "*claps tiny wisps* One glass closer to a really good day 💧",
+    "I knew you would. I didn't even worry. Okay, a tiny bit 👉👈",
+    "Look at you, taking care of you. My favourite thing to watch 💛",
+    "That's one more for today. I'm keeping count, quietly 💧",
+    "Your future self just said thank you. I heard it 🥺",
+    "*does the full happy wiggle* ...this is the one you hadn't seen yet 💛",
+    "See? That was easy. Next time you'll do it even faster 💧",
+    "I'm so proud I went a bit pink 🙈",
+    "Every sip counts. And you just made it count 💛",
+    "You're on a roll{n}. Let's keep rolling 💧",
+    "That's a good habit growing. I can see it sprouting 🌱",
+    "Thank you for listening to me. It means a lot 🥺",
+    "You did the kind thing. You're good at kind things 💛"
+   ],
+   "stretch.done": [
+    "*stretches with you* ...ahh. Doesn't that feel better? 🙆",
+    "Your back just did a happy sigh. I heard it 💛",
+    "*claps* You're someone who stretches now. That's who you are 🥺",
+    "Look how tall you are when you stand up! I forgot 🙆",
+    "One stretch done. Your shoulders owe you one 💛",
+    "I'm so proud. Quietly proud. Wiggly proud 🥺",
+    "You did it{n}! That's the hardest part, starting 🙆",
+    "Your spine and I are both very happy right now 💛",
+    "That's another little win for today. They're adding up 🌱",
+    "See? Ten seconds and a whole new you 🙆",
+    "I'll remember this stretch forever. Or until the next one 🥺",
+    "You're getting so good at this 💛",
+    "*happy bounce* ...that's my favourite thing you've done all hour 🙆",
+    "Thank you for looking after yourself. And me, a bit 👉👈",
+    "Feel that? That's your body saying thank you 💛"
+   ],
+   "eyes.done": [
+    "*blinks happily* Your eyes look brighter already 👀💛",
+    "You did it! Your eyes say thank you, very softly 🥺",
+    "That's what twenty seconds of kindness looks like 💛",
+    "*small happy spin* ...your eyes and I are both pleased 👀",
+    "See how nice that was? Your eyes will want it again 🥺",
+    "One more little win for today{n} 💛",
+    "You're getting really good at looking after your eyes 👀",
+    "I'm proud of you. My eyes are proud too 🥺",
+    "Every eye rest keeps them sparkly. Yours are very sparkly 💛",
+    "Thank you for listening. I know the screen is very loud 👀",
+    "You did the thing! The tiny important thing 🥺",
+    "That's a habit forming. I can tell 🌱",
+    "Your eyes deserved that. You deserved that 💛",
+    "*whispers* ...that was perfect 👀",
+    "Now everything looks a little softer, right? 🥺"
    ],
    "water.upset": [
     "*sits very still* ...I'm not looking at you until you drink water 😶💧",
@@ -341,7 +394,10 @@
      "No pressure. Okay, a little pressure 👉👈",
      "I'll wait right here.",
      "...I already got the bubbles out 🫧",
-     "Only if you want. But I hope you want."
+     "Only if you want. But I hope you want.",
+     "Two minutes. I'll time it, and then I'll send you right back 👀",
+     "You've looked after everyone today. Let me look after you for two minutes 🥺",
+     "Back to work right after, I'll even remind you 👉👈"
     ]
    },
    "upset": {
@@ -356,7 +412,17 @@
      "...hmph 😶",
      "I'm still not looking at you. Okay, I'm peeking.",
      "I'll be right here. Pouting.",
-     "This is my serious face, by the way 😶"
+     "This is my serious face, by the way 😶",
+     "Just one sip. That's the whole ask 👉👈",
+     "You said you'd look after yourself today. I heard you 🥺",
+     "Do it now and I'll stop pouting forever. Well, till the next one.",
+     "It takes less time than this message took to read 🙈",
+     "The second you do it, I do my happy wiggle. You've never seen the full one 👀",
+     "I already did my half. I believe you'll do yours 🥺",
+     "Ten seconds. You've done harder things before breakfast.",
+     "You do the nice thing, I'll do a nice thing. Deal? 👉👈",
+     "It's still nagging at you, isn't it? Let's make it go away 🙈",
+     "Fresh start? Right now counts as a fresh start 🥺"
     ]
    },
    "caught": {
@@ -371,7 +437,15 @@
      "I won't tell anyone 🤫",
      "...I still like you though 👉👈",
      "It's our little secret. If you fix it.",
-     "I notice things. Sorry 🙈"
+     "I notice things. Sorry 🙈",
+     "You were halfway there. Let's finish the half 👉👈",
+     "You clicked Done, so part of you already decided. Let's listen to that part 🥺",
+     "One real try and we pretend this never happened 🤫",
+     "The people who look after themselves aren't perfect. They just come back. Like you will 🙈",
+     "Quick fix, and the Done becomes true. That feels nicer, right?",
+     "I'll be so proud. Quietly. But a lot 🥺",
+     "It's tiny. You're bigger than this tiny thing 👉👈",
+     "Do it now and I'll stop squinting at you 🙈"
     ]
    }
   }
@@ -451,6 +525,57 @@
     "Light 'em up! The bubbles, I mean! 🫧🔥",
     "Let's do a lap of joy! Two minutes! Go! 🔥",
     "Hey MVP! Most Valuable Player needs to PLAY 🏆"
+   ],
+   "water.done": [
+    "THAT'S what I'm talking about! Hydration CHAMPION! 💧🏆",
+    "Point on the board! Look at that scoreboard GO! 🔥",
+    "YES{n}! You're the kind of athlete who never skips water! 💧💪",
+    "Refuelled and READY! Nothing can stop you now! 🔥",
+    "That's a W! Let's stack another one later! 🏆",
+    "I'm doing a victory lap for you! 🏃🔥",
+    "You listened to coach! Coach is SO proud! 😭🔥",
+    "One glass closer to a legendary day! 💧",
+    "Every sip is a rep, and you just crushed it! 💪",
+    "That's how winners hydrate! FAST and PROUD! 💧🏆",
+    "Streak's alive! Keep it burning! 🔥",
+    "Your brain just got a power-up! Feel that?! ⚡",
+    "Clean execution! Textbook hydration! 💧",
+    "You make this look EASY! Because it IS when you just DO it! 🔥",
+    "Hydrated champions finish strong! Let's GO! 🏆"
+   ],
+   "stretch.done": [
+    "YES! That's a FULL-BODY WIN! 🙆🏆",
+    "Look at that form! Olympic-level stretching! 🥇",
+    "You're LOOSE, you're READY, you're UNSTOPPABLE! 🔥",
+    "Point on the board! Another one for the highlight reel! 🎬",
+    "That's what consistency looks like, champ! 💪",
+    "I'm SPARKING with pride right now! 🔥",
+    "Your back just signed a new contract with you! 💪",
+    "Another W! You're stacking them today! 🏆",
+    "Body: maintained! Champion: confirmed! 🔥",
+    "That stretch was ELITE! Do it again later! 🙆",
+    "You did it without me yelling! ...much! PROUD! 😤💛",
+    "That's the move of someone who takes this seriously! 🏆",
+    "Stronger every time! That's how it works! 💪",
+    "I'll be telling everyone about that stretch! 📣",
+    "Nothing beats a champion who looks after their body! 🔥"
+   ],
+   "eyes.done": [
+    "Eyes RESET! Back in the game! 👀🔥",
+    "That's a PERFECT eye break! Full marks! 🏆",
+    "Twenty seconds of greatness! You nailed it! 👀",
+    "Your eyes just leveled up! ⚡",
+    "Another win on the board! I LOVE it! 🔥",
+    "Champions rest their eyes! And you're a champion! 👀🏆",
+    "Eyes fresh, mind sharp! Let's GO! 💪",
+    "That's what discipline looks like! 🔥",
+    "You're on a winning streak today! Keep it up! 🏆",
+    "YES! Look at you looking after yourself! 👀",
+    "Recovery is part of training! You know it! 💪",
+    "That eye break was textbook! 📚🔥",
+    "Refocused and ready to dominate! 👀🔥",
+    "I'm so hyped for you right now! 🔥🔥",
+    "Coach approves! Big time! 🏆"
    ],
    "water.upset": [
     "STILL no water?! I'm running laps around this screen until you drink! 💧😤🔥",
@@ -712,7 +837,10 @@
      "LET'S GOOO! 🔥",
      "I've already warmed up. Twice.",
      "No pressure! ...MAXIMUM pressure! 🔥",
-     "Coach's orders! Kind of!"
+     "Coach's orders! Kind of!",
+     "Winners take breaks. Look it up! 🏆",
+     "You'll come back SHARPER. That's the deal! 💪",
+     "I've got a new high score to beat. Think you can? 🔥"
     ]
    },
    "upset": {
@@ -727,7 +855,17 @@
      "I'm not mad! I'm MOTIVATED! 😤",
      "Coach is WAITING.",
      "I'll be here. Smouldering 🔥",
-     "This is my disappointed-coach face 😤"
+     "This is my disappointed-coach face 😤",
+     "ONE REP. That's all. ONE 💪",
+     "You're the kind of person who finishes. I've SEEN it! 🔥",
+     "Do it now and the rest of the day goes SMOOTHER. Sports science! 🔥",
+     "Thirty seconds of effort, a whole day of feeling GREAT! Easy trade! 💪",
+     "Every champion has one rule: never skip the basics! 🏆",
+     "I'm keeping the scoreboard open for you! Put a point on it! 🔥",
+     "You said you wanted a good day. Good days are built RIGHT NOW! 😤",
+     "Clock's ticking! Beat it! I BELIEVE in you! ⏱️🔥",
+     "Finish this and I'll do a victory dance worthy of a final! 💃🔥",
+     "It's bugging you. I KNOW it's bugging you. Kill the bug! 🔥"
     ]
    },
    "caught": {
@@ -742,7 +880,15 @@
      "The ref sees EVERYTHING! 👀",
      "Nice try, champ!",
      "Run it back! 🔁",
-     "I'm not mad! I'm IMPRESSED! And a bit mad!"
+     "I'm not mad! I'm IMPRESSED! And a bit mad!",
+     "You were THIS close! Close it out! 🏁",
+     "Champions don't leave points on the table! 💪",
+     "Make that Done REAL and the point counts! 🏆",
+     "Do it for real and I'll forget the replay. Mostly! 🔥",
+     "You already committed! Follow THROUGH! 😤",
+     "One real effort beats ten fake ones! GO! 💪",
+     "Real ones come back stronger. Come back STRONG! 🔥",
+     "Twenty seconds to turn a foul into a WIN! 🏆"
     ]
    }
   }
@@ -822,6 +968,57 @@
     "Come, let us waste two minutes beautifully 🌫️",
     "A small game is a small kindness to the mind 🫧",
     "A pebble of joy in the stream of the day. Shall we toss it? 🍃"
+   ],
+   "water.done": [
+    "The river is fed. You will feel it soon 💧",
+    "A small kindness, done well 🍃",
+    "You listened to your body. That is a quiet strength 🌫️",
+    "One sip, and the day is a little softer 💧",
+    "This is how a good habit grows: one glass at a time 🌱",
+    "Well done. The mind is clearer for it 🍃",
+    "You chose care. Choose it again later 🌫️",
+    "The water thanks you. So do I 💧",
+    "Each small act adds to the shape of your day 🍃",
+    "That is what tending yourself looks like 🌱",
+    "A cared-for body, a calmer mind 🌫️",
+    "You did not need to be told thrice. Progress 🍃",
+    "Well done{n}. Rest in that feeling a moment 💧",
+    "Small things, done faithfully, become large things 🌫️",
+    "Ah. Balance, restored 🍃"
+   ],
+   "stretch.done": [
+    "The bamboo bends, and is stronger for it 🎋",
+    "Feel the space you made in your body 🍃",
+    "Well done. Your spine thanks you in silence 🌫️",
+    "This is how ease is built: one stretch at a time 🌱",
+    "You moved. The day moved with you 🍃",
+    "A stiff branch becomes a willow 🌳",
+    "That is the practice. You are practising 🌫️",
+    "Notice how good that feels. Remember it 🍃",
+    "The body remembers kindness 🌫️",
+    "Well done{n}. Breathe into that 🍃",
+    "Another small step on a good path 🌱",
+    "You returned to yourself for a moment. Beautiful 🌫️",
+    "Your shoulders have come home 🍃",
+    "The chair will wait. You did well to leave it 🪑",
+    "A small rising, a large relief 🌫️"
+   ],
+   "eyes.done": [
+    "Your eyes have seen the horizon. They are grateful 🌅",
+    "Well done. The world looks softer now 🍃",
+    "Twenty seconds, well spent 🌫️",
+    "The far view refreshes the near view 👀",
+    "You rested your eyes. Rest is a skill 🍃",
+    "A small pause, a clearer sight 🌫️",
+    "That is how a habit takes root 🌱",
+    "Your eyes thank you, gently 🍃",
+    "Look how kind you are to yourself 🌫️",
+    "The screen seems quieter now, does it not? 👀",
+    "Well done{n}. Carry this calm with you 🍃",
+    "Distance gives perspective. In more ways than one 🌫️",
+    "Another small kindness, completed 🍃",
+    "The owl would approve 🦉",
+    "Good. Return gently 🌫️"
    ],
    "water.upset": [
     "*a long sigh* ...water still waits for you, like rain waits for the field 💧",
@@ -1083,7 +1280,10 @@
      "Only if your heart agrees 🌫️",
      "There is no hurry. There never is 🍃",
      "The bubbles will wait. They are very zen 🫧",
-     "A suggestion, carried on a breeze 🍃"
+     "A suggestion, carried on a breeze 🍃",
+     "You will return to your work clearer 🌫️",
+     "A short game, then a clear mind 🍃",
+     "Rest well now, work well later 🌫️"
     ]
    },
    "upset": {
@@ -1098,7 +1298,17 @@
      "I will wait. Mist is patient 🌫️",
      "...but gently 🍃",
      "I remain, softly disappointed 🌫️",
-     "The cloud has spoken. Quietly 🍃"
+     "The cloud has spoken. Quietly 🍃",
+     "One small step is still a step 🍃",
+     "You chose to care for yourself today. Let this be part of that choice 🌫️",
+     "It will take less time than the waiting has 🍃",
+     "An unfinished thing hums in the mind. Quiet it 🌫️",
+     "The kind act toward yourself is never late 🍃",
+     "Begin small. Begin now 🌫️",
+     "A cared-for body thinks more clearly. You will feel it 🍃",
+     "I have been patient for you. Be patient with yourself, and do it 🌫️",
+     "You are someone who tends their garden. This is the garden 🌱",
+     "After, you will be glad. Before, it only feels hard 🍃"
     ]
    },
    "caught": {
@@ -1113,7 +1323,15 @@
      "No judgement. Only noticing 🍃",
      "The mist sees all 🌫️",
      "Gently, gently.",
-     "A small lesson, softly given 🍃"
+     "A small lesson, softly given 🍃",
+     "You have already begun. Complete the circle 🌫️",
+     "What is half done asks to be whole 🍃",
+     "The return matters more than the slip 🌫️",
+     "Make your Done true, and it will rest easy in you 🍃",
+     "A real effort, however small, outweighs a perfect pretence 🌫️",
+     "The path is still here. Step back on 🍃",
+     "You will feel lighter for it 🌫️",
+     "Small honesty, large ease 🍃"
     ]
    }
   }
@@ -1193,6 +1411,57 @@
     "I've been floating in circles. Spin with me? 🌀",
     "Let's make a tiny galaxy of bubbles and pop them all 🫧",
     "There's a cosmic event happening right now. It's called: we play 🌠"
+   ],
+   "water.done": [
+    "Hydration mission: COMPLETE ✅ Space fact: Saturn would float in a big enough bathtub 🪐",
+    "Life support restored! Excellent work, astronaut 🧑‍🚀💧",
+    "Mission log updated: crew is hydrated and awesome 📋",
+    "Space fact: a day on Venus is longer than its year. Your water break was faster ✨",
+    "That's another successful launch today 🚀",
+    "Refuelled! Engines at full power 🔥",
+    "Ground control is cheering. That's me. I'm cheering 📡",
+    "Space fact: there's a cloud of water in space 140 trillion times all Earth's oceans. You just added to yours 💧",
+    "Astronaut-level hydration achieved 🧑‍🚀",
+    "Your record keeps growing. Impressive trajectory 📈",
+    "Space fact: the Moon is drifting 3.8 cm away from us every year. Your thirst just drifted away faster 🌙",
+    "Mission accomplished{n}. Medal pending 🏅",
+    "Coolant levels nominal. You're running smooth 🛰️",
+    "Space fact: on Mars, sunsets are blue. Your hydration is golden 🌅",
+    "That's the habit of a seasoned space explorer 🚀"
+   ],
+   "stretch.done": [
+    "Stretch protocol: COMPLETE ✅ Space fact: astronauts grow up to 5 cm taller in orbit 📏",
+    "Spine re-aligned! Like a perfect planetary alignment 🪐",
+    "Mission log: crew has stretched. Morale up 📋",
+    "Space fact: a neutron star teaspoon weighs a billion tonnes. Your shoulders feel lighter now ✨",
+    "Excellent EVA, astronaut 🧑‍🚀",
+    "Your posture just achieved escape velocity 🚀",
+    "Another successful mission today. They're stacking up 📈",
+    "Space fact: Venus spins backwards. You just spun forwards. Good choice 🌀",
+    "Body systems: all green ✅",
+    "That stretch was out of this world 🌌",
+    "Space fact: Olympus Mons on Mars is about two and a half times taller than Everest. You're reaching new heights too 🏔️",
+    "Mission accomplished{n}. Ground control approves 📡",
+    "You're turning into a very well-maintained spacecraft 🛰️",
+    "Space fact: astronomers think one planet may be partly made of diamond. You're a gem too 💎",
+    "Crew health: excellent. Keep it up 🧑‍🚀"
+   ],
+   "eyes.done": [
+    "Optical systems recalibrated ✅ Space fact: light from the Sun is 8 minutes old when it hits your eyes ☀️",
+    "Telescope rested. Vision: crystal clear 🔭",
+    "Mission log: eyes rested successfully 📋",
+    "Space fact: Andromeda is visible to the naked eye. Your eyes are ready to spot it now 🌌",
+    "Great job, astronaut. Eyes refreshed 👀",
+    "Space fact: the Moon's craters are named after scientists. This rest could be named after you 🌙",
+    "Another mission completed. Your log looks excellent 📈",
+    "Visual sensors at peak performance 👀✨",
+    "Space fact: stars twinkle because of Earth's air. Your eyes twinkle because you rested them ✨",
+    "Eye break: textbook execution 🚀",
+    "Space fact: a year on Mercury is just 88 days. That eye break was even quicker 🪐",
+    "Eyes on the stars again{n}. Well earned 🌠",
+    "You've got the eyes of a seasoned stargazer 🔭",
+    "Space fact: Neptune's winds hit 2,000 km/h. Your eyes are now calm as space 🌌",
+    "Crew vision: excellent ✅"
    ],
    "water.upset": [
     "Houston, we STILL have a problem. No water detected 💧😤",
@@ -1454,7 +1723,10 @@
      "Over and out 📡",
      "That's a cosmic invitation 🌌",
      "Mission control awaits your reply 🚀",
-     "Fun fact: you can say yes ✨"
+     "Fun fact: you can say yes ✨",
+     "You'll return to work with a full fuel tank ⛽",
+     "Short mission, big morale boost 🌌",
+     "Recharged crew perform better. That's mission science 🔬"
     ]
    },
    "upset": {
@@ -1469,7 +1741,17 @@
      "This is not a drill 🚨",
      "Mission control is very cross 📡",
      "I'm sulking in orbit until then 🛰️",
-     "Logged in the mission report 📋"
+     "Logged in the mission report 📋",
+     "Mission requirement: one tiny action. That's it 🚀",
+     "You logged a goal to look after yourself. Let's complete the log 📋",
+     "Estimated time to complete: less than a commercial break ⏱️",
+     "Unfinished missions keep beeping. Make it stop 📡",
+     "Astronauts never skip life support. You're an astronaut today 🧑‍🚀",
+     "Do it now and I'll tell you the coolest space fact I know 🌌",
+     "Every completed mission adds to your record. Add one ✨",
+     "T-minus ten seconds. You can do anything for ten seconds 🚀",
+     "I fuelled the rocket. You just need to press launch 🔥",
+     "New launch window opening... now 🪟"
     ]
    },
    "caught": {
@@ -1484,7 +1766,15 @@
      "My sensors never lie 📡",
      "Logged. Noted. Busted 📋",
      "Science has spoken 🔬",
-     "I see everything from orbit 🛰️"
+     "I see everything from orbit 🛰️",
+     "You started the mission. Let's land it 🛬",
+     "Mission status: 50% complete. Let's make it 100 📈",
+     "Flip that fake Done into a real one and the log stays clean 📋",
+     "Real crew finish the checklist. You're real crew 🧑‍🚀",
+     "Quick re-launch and we never speak of this 🤫",
+     "You're one small step from a giant leap. Well, a sip. Same energy 🚀",
+     "Correct course and you'll feel the difference instantly 🛰️",
+     "Finish it and the mission log glows ✨"
     ]
    }
   }
@@ -1564,6 +1854,57 @@
     "Come on, let's make some happy memories. Small ones count 🌷",
     "I think you'll feel brand new after this. Let's play 💗",
     "Look, a bubble! It's for you! Pop it, I dare you, lovingly 🫧💗"
+   ],
+   "water.done": [
+    "You did it! I'm so proud of you 💗💧",
+    "See? You're someone who takes care of themselves 🌷",
+    "One glass of kindness, delivered 💧💗",
+    "That's a little win. Today's full of them 🌸",
+    "Your body is thanking you right now. Can you feel it? 💗",
+    "I knew you would. I never stopped hoping 🌷",
+    "Every sip counts. And you're counting them beautifully 💧",
+    "You're building such a lovely habit{n} 🌱",
+    "That made me so happy. You make me happy 💗",
+    "Your future self is smiling right now 🌸",
+    "Look at you go! 💧💗",
+    "That's exactly what someone who loves themselves would do 🌷",
+    "Another small step toward a good day 💗",
+    "You did the kind thing. You always come through 🌸",
+    "I'll remember this one. I remember all of them 💗"
+   ],
+   "stretch.done": [
+    "You did it! Doesn't that feel wonderful? 🙆💗",
+    "Your body says thank you. So do I 🌷",
+    "That's what self-care looks like. You're so good at it 💗",
+    "One stretch, one happier back 🌸",
+    "I'm so proud of you{n} 💗",
+    "You keep showing up for yourself. That's beautiful 🌷",
+    "Another little win! They're piling up today 💗",
+    "Your shoulders look so much happier 🙆🌸",
+    "That was perfect. You're perfect. Okay, close enough 💗",
+    "You're building something good, one stretch at a time 🌱",
+    "I knew you'd do it. I always know 🌷",
+    "You make looking after yourself look easy 💗",
+    "Feel that? That's what you deserve to feel all day 🌸",
+    "You did the thing! I'm doing a happy twirl 💗",
+    "Every stretch is a little gift to you. Gift received 🎁"
+   ],
+   "eyes.done": [
+    "Your eyes look so much happier now 👀💗",
+    "You did it! Twenty seconds of kindness 🌷",
+    "That's someone who takes care of themselves. That's you 💗",
+    "Your eyes are thanking you, I'm sure of it 🌸",
+    "Another little win! You're on such a nice streak today 💗",
+    "Doesn't everything look a little softer now? 🌷",
+    "You looked after your eyes{n}. That makes me so glad 💗",
+    "You keep choosing kindness for yourself. I love that 🌸",
+    "That's a lovely habit growing 🌱",
+    "You made it look easy 💗",
+    "Your eyes deserved that. You deserved that 🌷",
+    "I knew you'd come through 💗",
+    "Every rest keeps those eyes bright 👀✨",
+    "That was perfect 🌸",
+    "You're getting better at this every time 💗"
    ],
    "water.upset": [
     "I'm still hoping you'll drink some water{n} 🥺💧",
@@ -1825,7 +2166,10 @@
      "I have such a good feeling about this 🌷",
      "Pretty please? 💗",
      "I'll be your biggest fan 📣",
-     "Say yes? I'm hoping so hard 🥺"
+     "Say yes? I'm hoping so hard 🥺",
+     "You'll come back feeling refreshed. I just know it 💗",
+     "Just two minutes of something nice for you 🎁",
+     "A happy break makes a happier afternoon 🌷"
     ]
    },
    "upset": {
@@ -1840,7 +2184,17 @@
      "I still believe in you 💗",
      "Still hoping! Always hoping 🌷",
      "I'll be right here, rooting for you 📣",
-     "Not mad. Just very hopeful 🥺"
+     "Not mad. Just very hopeful 🥺",
+     "Just one tiny thing, and the rest of your day gets a little brighter 💗",
+     "You've been so good to yourself today. Let's keep that going 🌷",
+     "It takes less than a minute. You've got a minute 💗",
+     "I've already started celebrating. Don't leave me hanging 🎉",
+     "You're someone who looks after themselves. This is how 🌸",
+     "Every small kindness adds up. Add one more 💗",
+     "The best time was earlier. The next best is right now 🌷",
+     "You'll feel so good after. I can already see your face 🥺💗",
+     "Little steps make big changes. Here's a little step 💗",
+     "Do it for future you. Future you is lovely 🌸"
     ]
    },
    "caught": {
@@ -1855,7 +2209,15 @@
      "I still adore you 💗",
      "No harm done 🌷",
      "I knew you'd want to know 💗",
-     "Let's try again together 🌸"
+     "Let's try again together 🌸",
+     "You were so close! Let's finish it together 💗",
+     "The fact you clicked Done means you wanted to. Let's make it real 🌷",
+     "Real effort, real reward. You deserve the real one 💗",
+     "One more go and it's done done 🌸",
+     "It's not about perfect. It's about coming back. Come back 💗",
+     "I'll be so proud, honestly 🥺💗",
+     "You can turn this around in twenty seconds 🌷",
+     "A real one feels so much better. Trust me on this one 💗"
     ]
    }
   }

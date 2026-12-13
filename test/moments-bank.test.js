@@ -13,6 +13,7 @@ const SKINS = ['smoke', 'cinder', 'mist', 'dusk', 'hope'];
 const allCores = (s) => Bank.KEYS.flatMap((k) => Data[s].lines[k]);
 const allFlair = (s) => Object.values(Data[s].flair).flatMap((f) => [...f.pre, ...f.post]);
 
+
 test('every buddy has at least 1,500 distinct lines across play, upset and caught moments', () => {
   assert.deepStrictEqual(Object.keys(Data).sort(), [...SKINS].sort());
   for (const s of SKINS) {
@@ -27,7 +28,10 @@ test('every buddy has at least 1,500 distinct lines across play, upset and caugh
       assert.ok(Data[s].lines['sneaky.' + r].length >= 20, `${s} sneaky.${r}`);
     }
     assert.ok(Data[s].lines['sneaky.focus'].length >= 50, s);
+    for (const r of ['water', 'stretch', 'eyes']) assert.ok(Data[s].lines[r + '.done'].length >= 15, `${s} ${r}.done`);
     for (const g of ['play', 'upset', 'caught']) assert.ok(Data[s].flair[g].pre.length && Data[s].flair[g].post.length, `${s} ${g} flair`);
+    // Enough asides that nudge you to finish when the buddy is upset or catches you.
+    assert.ok(Data[s].flair.upset.post.length >= 12 && Data[s].flair.caught.post.length >= 12, `${s} nudges`);
   }
 });
 
@@ -63,12 +67,16 @@ test('T() answers from the bank most of the time, in the buddy own voice, and fi
       assert.ok(typeof line === 'string' && !/\{(n|you)\}/.test(line), line);
       if (mine.has(line)) fromBank++;
     }
-    assert.ok(fromBank > 120 && fromBank < 200, `${s} ${k}: ${fromBank}/200`);
+    assert.ok(fromBank > 120 && fromBank <= 200, `${s} ${k}: ${fromBank}/200`);
   }
   // Other languages and other keys are untouched.
   assert.match(I18N.t('hi', 'sneaky.focus', { skin: 'cinder' }), /पकड़ लिया/);
   assert.match(I18N.t('hinglish', 'sneaky.focus', { skin: 'cinder' }), /Pakad liya/);
   assert.strictEqual(typeof I18N.t('en', 'letsPlay', { skin: 'smoke' }), 'string');
+});
+
+test('the cheer after a real Done is said as written, without asides', () => {
+  for (const s of SKINS) for (let i = 0; i < 30; i++) assert.ok(Data[s].lines['water.done'].includes(Bank.line(s, 'water.done')), s);
 });
 
 test('a written line is not repeated soon after', () => {
