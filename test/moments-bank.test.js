@@ -1,69 +1,83 @@
-// The response bank beyond worries: play invites, upset reminders and caught-cheating lines,
+// The light-moments bank, separate from the worry catalogue: play invites, upset reminders and caught-cheating lines,
 // and the focus-slip check that reads only the name of the app in front.
 const test = require('node:test');
 const assert = require('node:assert');
 const I18N = require('../src/i18n');
 require('../src/persona');
+const Data = require('../src/moments-bank-data');
 const Bank = require('../src/moments-bank');
 const Apps = require('../src/apps');
+const WorryData = require('../src/worry-bank-data');
 
 const SKINS = ['smoke', 'cinder', 'mist', 'dusk', 'hope'];
-const REMINDERS = ['water', 'stretch', 'eyes'];
-const lists = (b) => [
-  ['playInvite', b.playInvite],
-  ...REMINDERS.map((r) => [r + '.upset', b[r].upset]),
-  ...REMINDERS.map((r) => ['sneaky.' + r, b.sneaky[r]]),
-  ['sneaky.focus', b.sneaky.focus],
-];
-const all = () => SKINS.flatMap((s) => lists(Bank[s]).flatMap(([, l]) => l));
+const allCores = (s) => Bank.KEYS.flatMap((k) => Data[s].lines[k]);
+const allFlair = (s) => Object.values(Data[s].flair).flatMap((f) => [...f.pre, ...f.post]);
 
-test('every buddy has its own lines for play, upset and caught moments', () => {
-  assert.deepStrictEqual(Object.keys(Bank).sort(), [...SKINS].sort());
+test('every buddy has at least 1,500 distinct lines across play, upset and caught moments', () => {
+  assert.deepStrictEqual(Object.keys(Data).sort(), [...SKINS].sort());
   for (const s of SKINS) {
-    const b = Bank[s];
-    assert.ok(b.playInvite.length >= 10, s + ' playInvite');
-    for (const r of REMINDERS) {
-      assert.ok(b[r].upset.length >= 5, `${s} ${r}.upset`);
-      assert.ok(b.sneaky[r].length >= 3, `${s} sneaky.${r}`);
+    let n = 0;
+    for (const k of Bank.KEYS) n += new Set(Bank.combos(s, k)).size;
+    assert.ok(n >= 1500, `${s}: ${n}`);
+    // And plenty of whole, hand-written lines underneath, in every moment.
+    assert.ok(allCores(s).length >= 300, `${s} written lines`);
+    assert.ok(Data[s].lines.playInvite.length >= 60, s);
+    for (const r of ['water', 'stretch', 'eyes']) {
+      assert.ok(Data[s].lines[r + '.upset'].length >= 30, `${s} ${r}.upset`);
+      assert.ok(Data[s].lines['sneaky.' + r].length >= 20, `${s} sneaky.${r}`);
     }
-    assert.ok(b.sneaky.focus.length >= 6, s + ' sneaky.focus');
+    assert.ok(Data[s].lines['sneaky.focus'].length >= 50, s);
+    for (const g of ['play', 'upset', 'caught']) assert.ok(Data[s].flair[g].pre.length && Data[s].flair[g].post.length, `${s} ${g} flair`);
   }
 });
 
-test('no duplicates, only known placeholders, nothing shaming or clinical', () => {
-  const lines = all();
-  assert.strictEqual(new Set(lines).size, lines.length);
-  const banned = /\b(stupid|lazy|useless|pathetic|idiot|loser|shame on|liar|anxiety|depress|therap|diagnos|i promise|guarantee)\b/i;
-  for (const t of lines) {
-    assert.ok(t.trim().length > 10, t);
-    assert.ok(!banned.test(t), t);
-    for (const p of t.match(/\{[^}]*\}/g) || []) assert.ok(['{n}', '{you}'].includes(p), `${p} in ${t}`);
+test('no repeated lines, only known placeholders, nothing shaming or clinical', () => {
+  const banned = /\b(stupid|lazy|useless|pathetic|idiot|loser|shame on|liar|anxiety|depress|therap|diagnos|medicine|promise|guarantee)\b/i;
+  for (const s of SKINS) {
+    const cores = allCores(s);
+    assert.strictEqual(new Set(cores).size, cores.length, s);
+    for (const t of [...cores, ...allFlair(s)]) {
+      assert.ok(t.trim().length > 3, t);
+      assert.ok(!banned.test(t), t);
+      for (const p of t.match(/\{[^}]*\}/g) || []) assert.ok(['{n}', '{you}'].includes(p), `${p} in ${t}`);
+    }
   }
 });
 
-test('the bank is merged into each buddy voice and picked by T()', () => {
-  for (const s of SKINS) {
-    const p = I18N.persona.en[s];
-    for (const [key, l] of lists(Bank[s])) {
-      const got = key.split('.').reduce((o, k) => o[k], p);
-      for (const line of l) assert.ok(got.includes(line), `${s} ${key}`);
-    }
-    // T() picks the buddy's own focus line most of the time, the shared one otherwise.
-    const own = new Set(Bank[s].sneaky.focus.map((t) => I18N.fill('en', t, { name: 'Sam' })));
-    const shared = new Set(I18N.STRINGS.en.sneaky.focus.map((t) => I18N.fill('en', t, { name: 'Sam' })));
-    let mine = 0;
+test('the bank stays separate from the Feed me a worry catalogue', () => {
+  const worry = new Set();
+  for (const s of SKINS) for (const [k, sit] of Object.entries(WorryData[s])) {
+    if (k === '_closers') continue;
+    for (const lines of Object.values(sit)) for (const [t] of lines) worry.add(t);
+  }
+  for (const s of SKINS) for (const t of allCores(s)) assert.ok(!worry.has(t), t);
+  assert.strictEqual(WorryData.MomentsBankData, undefined);
+});
+
+test('T() answers from the bank most of the time, in the buddy own voice, and fills placeholders', () => {
+  for (const s of SKINS) for (const k of Bank.KEYS) {
+    const mine = new Set(Bank.combos(s, k).map((t) => I18N.fill('en', t, { name: 'Sam' })));
+    let fromBank = 0;
     for (let i = 0; i < 200; i++) {
-      const line = I18N.t('en', 'sneaky.focus', { skin: s, name: 'Sam' });
-      assert.ok(own.has(line) || shared.has(line), line);
-      if (own.has(line)) mine++;
+      const line = I18N.t('en', k, { skin: s, name: 'Sam' });
+      assert.ok(typeof line === 'string' && !/\{(n|you)\}/.test(line), line);
+      if (mine.has(line)) fromBank++;
     }
-    assert.ok(mine > 100, `${s}: ${mine}/200 in its own voice`);
+    assert.ok(fromBank > 120 && fromBank < 200, `${s} ${k}: ${fromBank}/200`);
   }
-  // The older persona lines are kept, not replaced.
-  assert.ok(I18N.persona.en.smoke.playInvite.includes('I found some bubbles... want to pop them together? 🫧'));
-  // Hindi and Hinglish fall back to their own shared line.
+  // Other languages and other keys are untouched.
   assert.match(I18N.t('hi', 'sneaky.focus', { skin: 'cinder' }), /पकड़ लिया/);
   assert.match(I18N.t('hinglish', 'sneaky.focus', { skin: 'cinder' }), /Pakad liya/);
+  assert.strictEqual(typeof I18N.t('en', 'letsPlay', { skin: 'smoke' }), 'string');
+});
+
+test('a written line is not repeated soon after', () => {
+  const key = 'sneaky.water';
+  const cores = Data.mist.lines[key];
+  const coreOf = (t) => cores.find((c) => t.includes(c));
+  const seen = [];
+  for (let i = 0; i < 10; i++) seen.push(coreOf(Bank.line('mist', key)));
+  assert.strictEqual(new Set(seen).size, 10, seen.join(' | '));
 });
 
 test('distractionOf knows games, video and fun chat by app name only', () => {
