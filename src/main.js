@@ -702,7 +702,7 @@ function openTeams() {
     minWidth: 420,
     minHeight: 480,
     title: 'Mochi for Teams',
-    backgroundColor: '#17171f',
+    backgroundColor: '#13162b',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {

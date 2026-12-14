@@ -11,14 +11,49 @@ function list(obj, names) {
   return parts.length ? parts.join('\n') : 'None';
 }
 
+// Support contacts: an icon for phone or email, the number easy to read,
+// and a Copy button (copying stays on this laptop, nothing is sent).
+const ICONS = {
+  mail: 'M4 6h16v12H4z M4 7l8 6 8-6',
+  phone: 'M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z',
+};
+function icon(kind) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[kind]);
+  Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })
+    .forEach(([k, v]) => path.setAttribute(k, v));
+  svg.append(path);
+  return svg;
+}
+
 function contactLine(c) {
   const line = document.createElement('div');
-  line.className = 'line';
-  const n = document.createElement('span'); n.textContent = c.name;
+  line.className = 'contact';
+  const ico = document.createElement('span');
+  ico.className = 'ico';
+  ico.append(icon(String(c.number).includes('@') ? 'mail' : 'phone'));
+  const who = document.createElement('div'); who.className = 'who';
+  const n = document.createElement('span'); n.className = 'name'; n.textContent = c.name;
   const num = document.createElement('span'); num.className = 'num'; num.textContent = c.number;
-  line.append(n, num);
+  who.append(n, num);
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.className = 'copy'; copy.textContent = 'Copy';
+  copy.setAttribute('aria-label', `Copy ${c.name}: ${c.number}`);
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(c.number); } catch { return; }
+    copy.textContent = 'Copied'; copy.classList.add('done');
+    setTimeout(() => { copy.textContent = 'Copy'; copy.classList.remove('done'); }, 1600);
+  });
+  line.append(ico, who, copy);
   return line;
 }
+
+// The company's monogram: first letters of its first two words.
+const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
 
 let privacyOpen = false;
 
@@ -62,6 +97,7 @@ function render(v) {
   if (!co) return;
   document.querySelectorAll('.co-short').forEach((e) => { e.textContent = co.name; });
   $('co-name').textContent = co.name;
+  $('co-mark').textContent = initials(co.name);
   $('co-demo').classList.toggle('hidden', !co.demo);
   $('co-paused').classList.toggle('hidden', !co.lapsed);
   $('paused-note').classList.toggle('hidden', !co.lapsed);

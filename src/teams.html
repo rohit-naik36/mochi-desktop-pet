@@ -3,32 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="teams.css">
 <title>Mochi for Teams</title>
 </head>
 <body>
-  <header class="teams-head">
-    <div>
-      <h1>Mochi for Teams</h1>
-      <div class="muted">Your company's support, and your week with Mochi.</div>
+  <header class="top">
+    <div class="brand"><img src="icon.png" alt="" width="22" height="22"> Mochi <span>for Teams</span></div>
+    <div class="pills">
+      <span id="co-demo" class="pill hidden">Demo company</span>
+      <span id="co-paused" class="pill warn hidden">Paused</span>
     </div>
   </header>
 
-  <section id="join" class="hidden">
-    <h2>Join your company</h2>
-    <p class="note">Enter the code from your HR or IT team.</p>
+  <section id="join" class="hero hidden">
+    <p class="eyebrow">Mochi at work</p>
+    <h1>Join your company</h1>
+    <p class="lede">Enter the code from your HR or IT team to see your company's support and add Mochi to your workday.</p>
     <form id="join-form" class="row">
-      <input id="code" autocomplete="off" spellcheck="false" placeholder="Company code" maxlength="40">
+      <input id="code" autocomplete="off" spellcheck="false" placeholder="Company code" maxlength="40" aria-label="Company code">
       <button id="join-btn" type="submit">Join</button>
     </form>
     <div id="join-msg" class="note"></div>
     <p class="note">Trying it out? Use the demo code <b>MOCHI-DEMO-2026</b>.</p>
   </section>
 
-  <section id="consent" class="consent hidden">
-    <h2 class="co-name">One thing before we start</h2>
-    <p>Mochi can add your counts to your team's totals, so <span class="co-short"></span> can see how the team is doing and plan support where it's needed.</p>
+  <section id="consent" class="hero consent hidden">
+    <p class="eyebrow">Your privacy</p>
+    <h1 class="co-name">One thing before we start</h1>
+    <p class="lede">Mochi can add your counts to your team's totals, so <span class="co-short"></span> can see how the team is doing and plan support where it's needed.</p>
     <ul class="never">
       <li>Your company sees team totals only, for teams of <span class="min-group"></span> or more.</li>
       <li>Never your words, your name, or anything that points to you.</li>
@@ -41,31 +43,41 @@
   </section>
 
   <div id="joined" class="hidden">
-    <section class="co">
-      <div class="co-top">
-        <div>
-          <h2 id="co-name" class="co-name"></h2>
-          <span id="co-demo" class="pill hidden">Demo company</span>
-          <span id="co-paused" class="pill hidden">Paused</span>
+    <section class="hero co">
+      <div class="co-id">
+        <div id="co-mark" class="mark" aria-hidden="true"></div>
+        <div class="co-text">
+          <p class="eyebrow">Your company</p>
+          <h1 id="co-name" class="co-name"></h1>
         </div>
-        <label class="field">Your team
-          <select id="team"><option value="">Choose your team</option></select>
-        </label>
       </div>
+      <label class="field">Your team
+        <select id="team"><option value="">Choose your team</option></select>
+      </label>
       <p id="co-welcome" class="welcome hidden"></p>
       <p id="paused-note" class="note err hidden">Mochi couldn't reach your company's account for a while, so company features are paused. They come back by themselves at the next successful check-in.</p>
-      <p class="note">If things get heavy, you're not alone. These are here for you:</p>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>Support, any time</h2>
+        <p class="note">If things get heavy, you're not alone. These are here for you.</p>
+      </header>
       <div id="co-support" class="contacts"></div>
     </section>
 
-    <section id="campaign" class="hidden">
-      <h2>This week at <span class="co-short"></span></h2>
-      <p class="campaign"><b id="campaign-name"></b> <span id="campaign-dates" class="muted"></span></p>
+    <section id="campaign" class="card hidden">
+      <header class="card-head">
+        <h2>This week at <span class="co-short"></span></h2>
+      </header>
+      <p class="campaign"><b id="campaign-name"></b> <span id="campaign-dates" class="chip"></span></p>
       <p id="campaign-note" class="welcome hidden"></p>
     </section>
 
-    <section id="question" class="hidden">
-      <h2>This week's question</h2>
+    <section id="question" class="card hidden">
+      <header class="card-head">
+        <h2>This week's question</h2>
+      </header>
       <p id="q-text" class="q-text"></p>
       <div id="q-options" class="q-options"></div>
       <p id="q-done" class="note hidden"></p>
@@ -73,14 +85,19 @@
       <p class="note">Anonymous: your answer is added to this week's counts with no name or device ID, and <span class="co-short"></span> only sees totals once <span class="min-group"></span> or more people have answered.</p>
     </section>
 
-    <section id="week">
-      <h2>Your week with Mochi</h2>
+    <section id="week" class="card">
+      <header class="card-head row-head">
+        <h2>Your week with Mochi</h2>
+        <span class="chip">Only you see this</span>
+      </header>
       <div id="tiles" class="tiles"></div>
       <p id="week-empty" class="empty hidden">Your week starts here. Check in on your mood, take a real break, and it all shows up here.</p>
     </section>
 
-    <section id="privacy" class="hidden">
-      <h2>Privacy</h2>
+    <section id="privacy" class="card hidden">
+      <header class="card-head">
+        <h2>Privacy</h2>
+      </header>
       <label class="switch">
         <input type="checkbox" id="insights">
         <span class="track" aria-hidden="true"></span>
@@ -103,10 +120,10 @@
       </details>
     </section>
 
-    <div class="foot">
+    <footer class="foot">
       <button id="privacy-btn" class="link" type="button" aria-expanded="false">Privacy</button>
       <button id="leave" class="link" type="button">Leave company</button>
-    </div>
+    </footer>
   </div>
 
   <script src="teams.js"></script>
