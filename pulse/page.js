@@ -276,18 +276,41 @@ dash.calc('issue_count', {
       .on('mouseleave', () => { tip.hidden = true; dot.attr('visibility', 'hidden'); });
   }
 
-  // Marks the sidebar link for the section in view.
+  // Marks the sidebar link for the section in view. A clicked link stays
+  // marked at the foot of the page, where the last sections can't reach the top.
   (function spy() {
     const links = [...document.querySelectorAll('.mp-links a')];
     const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-    if (!('IntersectionObserver' in window) || !secs.length) return;
-    const seen = new Map();
-    const io = new IntersectionObserver(es => {
-      es.forEach(e => seen.set(e.target, e.isIntersecting ? e.intersectionRect.top : null));
-      const on = secs.find(sec => seen.get(sec) != null) || secs[0];
+    let pinned = null, raf = 0;
+    const update = () => {
+      raf = 0;
+      const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      if (!bottom) pinned = null;
+      let on = secs[0];
+      for (const sec of secs) if (sec.offsetParent && sec.getBoundingClientRect().top <= 140) on = sec;
+      if (pinned) on = pinned;
       links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + on.id));
-    }, { rootMargin: '0px 0px -60% 0px' });
-    secs.forEach(sec => io.observe(sec));
+    };
+    links.forEach(a => a.addEventListener('click', () => { pinned = document.querySelector(a.getAttribute('href')); setTimeout(update, 400); }));
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    update();
+  })();
+
+  // "What do these numbers mean?" opens the guide it jumps to.
+  document.querySelectorAll('a[href="#guide"]').forEach(a => a.addEventListener('click', () => { document.getElementById('guide').open = true; }));
+
+  // The safeguards in force for this account, in figures.
+  (function facts() {
+    const S = window.PULSE_SAMPLE, el = document.getElementById('privacy-facts');
+    if (!el) return;
+    const hidden = (S.teams || []).filter(t => t.hidden).length;
+    const rows = [
+      [String(S.minGroup || 8), 'people is the smallest group Pulse will show'],
+      [String(hidden), hidden === 1 ? 'team is hidden right now because it is too small' : 'teams are hidden right now because they are too small'],
+      ['5', 'is what every team count is rounded to'],
+      ['None', 'of what people type to Mochi ever reaches Pulse'],
+    ];
+    el.replaceChildren(...rows.map(([v, k]) => { const d = document.createElement('div'); d.className = 'fact'; const b = document.createElement('b'); b.textContent = v; const sp = document.createElement('span'); sp.textContent = k; d.append(b, sp); return d; }));
   })();
 
   function activeChart() {
@@ -401,6 +424,9 @@ dash.calc('issue_count', {
     });
     const ic = dash.data('issue_count');
     if (ic.status === OK) document.querySelectorAll('[data-source="issue_count"]').forEach(e => fill(e, String(ic.data[0].needs_action)));
+    document.querySelectorAll('.mp-links .count').forEach(e => { e.hidden = e.textContent === '0'; });
+    const mp = document.getElementById('mood-plain');
+    if (mp) mp.textContent = V.moodLabel(s.mood_last4) + '. ' + V.moodPhrase(s.mood_change) + '.';
   }
 
   function areaChip(area) {

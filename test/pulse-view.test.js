@@ -49,3 +49,14 @@ test('tile trends come from the weekly totals', () => {
   assert.deepStrictEqual(s.away, [0.2, 0.3]);
   assert.deepStrictEqual(s.calls, [9, 10]);
 });
+
+test('mood figures are put into plain words', () => {
+  assert.strictEqual(View.moodLabel(3.58), 'Between Okay and Good');
+  assert.strictEqual(View.moodLabel(3.9), 'About Good');
+  assert.strictEqual(View.moodLabel(3.05), 'About Okay');
+  assert.strictEqual(View.moodLabel(5), 'About Great');
+  assert.strictEqual(View.moodPhrase(-0.01), 'About the same as the first 4 weeks');
+  assert.strictEqual(View.moodPhrase(0.27), 'Like 3 in 10 check-ins moving one face up');
+  assert.strictEqual(View.moodPhrase(-0.1), 'Like 1 in 10 check-ins moving one face down');
+  assert.strictEqual(View.moodPhrase(-0.4), 'Like 4 in 10 check-ins moving one face down');
+});

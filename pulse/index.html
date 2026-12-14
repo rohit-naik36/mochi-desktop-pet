@@ -57,7 +57,8 @@
       <h1 id="company-line">Mochi Pulse</h1>
       <span class="hero-scope" id="hero-scope" hidden></span>
       <p class="hero-dates" id="pilot-dates"></p>
-      <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
+      <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points on the 1 to 5 scale against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
+      <a class="hero-help" href="#guide">What do these numbers mean?</a>
     </div>
     <figure class="hero-chart">
       <figcaption>Average mood each week, 1 to 5</figcaption>
@@ -77,6 +78,7 @@
       <span class="k">Average mood (1 to 5), last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="mood_last4">—</span>
       <span class="d" id="d-mood"><span data-source="summary" data-field="mood_change">—</span> vs first 4 weeks</span>
+      <span class="p" id="mood-plain"></span>
       <svg class="mp-spark" data-spark="mood" aria-hidden="true"></svg>
     </div>
     <div class="mp-tile">
@@ -105,6 +107,29 @@
     </div>
   </section>
 
+  <details class="mp-guide" id="guide">
+    <summary>How to read these numbers</summary>
+    <div class="guide-body">
+      <div class="guide-scale" aria-label="The mood scale">
+        <span><b>1</b>Very low</span><span><b>2</b>Low</span><span><b>3</b>Okay</span><span><b>4</b>Good</span><span><b>5</b>Great</span>
+      </div>
+      <dl>
+        <dt>Average mood</dt>
+        <dd>People pick one of five faces when they check in. Each face has a score from 1 (very low) to 5 (great). Average mood is the mean of every check-in in the group, so 3.58 sits between Okay and Good.</dd>
+        <dt>Mood change, such as +0.27 or −0.10</dt>
+        <dd>The last 4 weeks' average minus the first 4 weeks'. A change of 0.10 is the same as 1 in 10 check-ins moving one face, for example from Okay to Good. So +0.27 is like about 3 in 10 moving up a face. Moves smaller than 0.05 are normal week-to-week wobble and show in grey. A fall of 0.30 or more is flagged.</dd>
+        <dt>Points (pts)</dt>
+        <dd>The gap between two percentages. If 9% of people were online after bedtime and now 14% are, that is +5 pts.</dd>
+        <dt>Percent change, such as +17%</dt>
+        <dd>How much a count grew compared with the first 4 weeks. 12.6 hours of calls against 10.8 hours is +17%.</dd>
+        <dt>Colours</dt>
+        <dd>Green means better for wellbeing, red means worse, and grey means about the same. More worry chats shows in red, but it can also mean more people trust Mochi with their worries.</dd>
+        <dt>Rounding and hidden groups</dt>
+        <dd>Team counts are rounded to the nearest 5, and any group with fewer than 8 people is left out, so no one can be picked out.</dd>
+      </dl>
+    </div>
+  </details>
+
   <section class="mp-sec" id="issues">
     <header>
       <h2>Flagged for the wellness team</h2>
@@ -122,7 +147,7 @@
     <div class="mp-grid two">
       <div class="mp-card mp-wide">
         <h3>Mood check-ins by week</h3>
-        <p class="mp-note">Share of check-ins at each mood. Hover a week to see its mix.</p>
+        <p class="mp-note">Share of check-ins at each face, from Very low (1) to Great (5). Hover a week to see its mix.</p>
         <div class="mp-legend" id="mood-legend"></div>
         <div class="mp-plot dash-skeleton" id="c-mood" data-source="emotions"></div>
       </div>
@@ -181,8 +206,8 @@
             <th data-field="team">Team</th>
             <th data-field="people">People</th>
             <th data-field="active_share">Active</th>
-            <th data-field="avg_mood">Mood</th>
-            <th data-field="mood_change">Mood change</th>
+            <th data-field="avg_mood" title="Average check-in, 1 (very low) to 5 (great)">Mood</th>
+            <th data-field="mood_change" title="Last 4 weeks against the first 4, on the 1 to 5 scale. 0.10 is like 1 in 10 check-ins moving one face.">Mood change</th>
             <th data-field="late_night_share">After bedtime</th>
             <th data-field="breaks_skipped">Breaks skipped</th>
             <th data-field="top_theme">Top worry theme</th>
@@ -205,9 +230,9 @@
   <section class="mp-sec" id="campaigns">
     <header>
       <h2>Wellness campaigns</h2>
-      <p class="mp-note">Themed weeks Mochi delivered as friendly lines, with your note on the first day. "During" compares the campaign week with the two weeks before it, for the group picked above.</p>
+      <p class="mp-note">Themed weeks Mochi delivered as friendly lines, with your note on the first day. "During" compares the campaign week with the two weeks before it, for the group picked.</p>
     </header>
-    <div class="mp-card">
+    <div class="mp-card" id="campaign-history">
       <div class="mp-tablebox">
         <table class="mp-table" id="t-campaigns">
           <thead><tr><th>Campaign</th><th>Dates</th><th>Your note</th><th>During the campaign</th></tr></thead>
@@ -215,6 +240,9 @@
         </table>
       </div>
     </div>
+    <h3 class="mp-subh">Campaigns you can run</h3>
+    <p class="mp-note">Pick a theme and dates with Little Smoke Studio. Mochi says one line a day on the theme, adds your note on the first day, and Pulse shows what changed.</p>
+    <div class="mp-library" id="campaign-library"></div>
   </section>
 
   <section class="mp-sec" id="privacy">
@@ -222,6 +250,7 @@
       <h2>What HR can and cannot see</h2>
       <p class="mp-note">The same rules apply in every Mochi for Teams account.</p>
     </header>
+    <div class="mp-facts" id="privacy-facts" aria-label="This account"></div>
     <div class="mp-privacy">
       <div class="mp-card"><h3>Shared, as totals only</h3><ul>
         <li>Mood check-in levels, counted per group</li>

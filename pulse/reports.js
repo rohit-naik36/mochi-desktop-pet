@@ -61,8 +61,12 @@
 
   function drawQuestions() {
     const qs = data('questions');
-    $('checkins').hidden = !(S.questions && S.questions[ALL] && S.questions[ALL].length);
-    $('q-list').replaceChildren(...(qs.length ? qs.map(questionCard) : [el('p', { class: 'mp-note' }, 'No questions for this group yet.')]));
+    const none = !(S.questions && S.questions[ALL] && S.questions[ALL].length);
+    $('q-list').replaceChildren(...(qs.length ? qs.map(questionCard) : [el('div', { class: 'mp-card mp-emptycard' },
+      el('h3', {}, none ? 'No weekly question has run yet' : 'No answers from this group yet'),
+      el('p', { class: 'mp-note' }, none
+        ? 'Ask Little Smoke Studio to set one up, for example "How manageable was your workload this week?". Mochi asks it once, people answer in one tap, and the results show here once 8 or more people in a group have answered.'
+        : 'Results for a group show once 8 or more people in it have answered. Pick All teams to see the whole company.'))]));
   }
 
   // ---------- campaigns ----------
@@ -91,9 +95,31 @@
     return { text: `${label}: ${fmt(now)} (from ${fmt(before)})`, good };
   }
 
+  // The campaign themes HR can pick, with what Pulse measures for each.
+  const ABOUT = {
+    hydration: 'Water reminders get a cheerful theme for the week.',
+    movement: 'Daily nudges to stand, stretch and walk, with a stretch button.',
+    eyes: 'Reminders to look away from the screen for 20 seconds.',
+    sleep: 'Gentle evening lines about logging off earlier.',
+    gratitude: 'A daily prompt to note one good thing in the gratitude jar.',
+    'mental-health': 'Reassurance, and an easy way into a worry chat or support contacts.',
+    breathe: 'A one-minute breathing exercise offered once a day.',
+    kindness: 'Ideas for small thank-yous between colleagues.',
+  };
+
+  function drawLibrary() {
+    $('campaign-library').replaceChildren(...Object.keys(THEMES).map((k) => el('div', { class: 'mp-card mp-lib' },
+      el('h3', {}, THEMES[k]),
+      el('p', {}, ABOUT[k] || ''),
+      el('p', { class: 'mp-note' }, 'Pulse measures: ' + (EFFECT[k] ? EFFECT[k][0].toLowerCase() : 'take-up')))));
+  }
+
   function drawCampaigns() {
     const cs = S.campaigns || [];
-    $('campaigns').hidden = !cs.length;
+    $('t-campaigns').hidden = !cs.length;
+    let empty = $('campaign-empty');
+    if (!empty) { empty = el('p', { id: 'campaign-empty', class: 'mp-note' }, 'No campaigns have run yet. Pick a theme below to start your first one.'); $('campaign-history').append(empty); }
+    empty.hidden = !!cs.length;
     const weekly = data('weekly');
     $('t-campaigns').tBodies[0].replaceChildren(...cs.map((c) => {
       const fx = campaignEffect(c, weekly);
@@ -102,6 +128,7 @@
     }));
   }
 
+  drawLibrary();
   dash.onData(() => { drawQuestions(); drawCampaigns(); });
 
   // ---------- reports ----------

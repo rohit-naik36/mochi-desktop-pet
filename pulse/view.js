@@ -61,7 +61,30 @@
     };
   }
 
-  const api = { DEADBAND, tone, sortRows, firstDir, groupIssues, tileSeries };
+  // Mood check-ins are faces scored 1 to 5 (server/supabase/functions/_shared/pulse.ts).
+  const MOOD_NAMES = ['Very low', 'Low', 'Okay', 'Good', 'Great'];
+
+  // Where an average sits on the 1 to 5 scale, in words.
+  function moodLabel(avg) {
+    const v = Number(avg);
+    if (!Number.isFinite(v)) return '';
+    const lo = Math.min(5, Math.max(1, Math.floor(v))), hi = Math.min(5, lo + 1);
+    if (v - lo < 0.15 || lo === hi) return 'About ' + MOOD_NAMES[lo - 1];
+    if (hi - v < 0.15) return 'About ' + MOOD_NAMES[hi - 1];
+    return 'Between ' + MOOD_NAMES[lo - 1] + ' and ' + MOOD_NAMES[hi - 1];
+  }
+
+  // What a change in average mood means: a 0.1 move is the same as 1 in 10
+  // check-ins moving one face up or down.
+  function moodPhrase(change) {
+    const v = Number(change);
+    if (!Number.isFinite(v)) return '';
+    if (Math.abs(v) < DEADBAND.mood) return 'About the same as the first 4 weeks';
+    const n = Math.min(10, Math.max(1, Math.round(Math.abs(v) * 10)));
+    return 'Like ' + n + ' in 10 check-ins moving one face ' + (v > 0 ? 'up' : 'down');
+  }
+
+  const api = { DEADBAND, MOOD_NAMES, tone, sortRows, firstDir, groupIssues, tileSeries, moodLabel, moodPhrase };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PulseView = api;
 })(typeof window !== 'undefined' ? window : globalThis);
