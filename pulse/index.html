@@ -25,9 +25,6 @@
   <header class="mp-head" id="top">
     <div class="mp-top">
       <h1>Mochi Pulse</h1>
-      <label class="mp-pick">Showing
-        <select id="scope" aria-label="Team"></select>
-      </label>
     </div>
     <div class="mp-meta">
       <span id="company-line">—</span>
@@ -45,36 +42,57 @@
     <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
   </header>
 
+  <nav class="mp-nav" aria-label="Sections">
+    <div class="mp-links">
+      <a href="#issues">Flagged</a>
+      <a href="#emotions">Feelings</a>
+      <a href="#engagement">Usage</a>
+      <a href="#teams">By team</a>
+      <a href="#checkins">Weekly question</a>
+      <a href="#campaigns">Campaigns</a>
+      <a href="#privacy">Privacy</a>
+    </div>
+    <label class="mp-pick">Showing
+      <select id="scope" aria-label="Team"></select>
+    </label>
+  </nav>
+
   <section class="mp-tiles" aria-label="Headline figures">
     <div class="mp-card mp-tile">
       <span class="k">Active people, latest week</span>
       <span class="v dash-skeleton" data-source="weekly" data-field="active" data-row="11" data-fetchpriority="high">—</span>
-      <span class="d flat">of <span data-source="weekly" data-field="enrolled" data-row="11">—</span> enrolled</span>
+      <span class="d flat" id="d-active">of <span data-source="weekly" data-field="enrolled" data-row="11">—</span> enrolled</span>
+      <svg class="mp-spark" data-spark="active" aria-hidden="true"></svg>
     </div>
     <div class="mp-card mp-tile">
       <span class="k">Average mood (1 to 5), last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="mood_last4">—</span>
       <span class="d" id="d-mood"><span data-source="summary" data-field="mood_change">—</span> vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="mood" aria-hidden="true"></svg>
     </div>
     <div class="mp-card mp-tile">
       <span class="k">Breaks with real time away</span>
       <span class="v dash-skeleton" data-source="summary" data-field="away_last4">—</span>
       <span class="d" id="d-breaks"><span data-source="summary" data-field="away_change_pts">—</span> pts vs first 4 weeks · <span data-source="summary" data-field="breaks_last4">—</span> clicked Done</span>
+      <svg class="mp-spark" data-spark="away" aria-hidden="true"></svg>
     </div>
     <div class="mp-card mp-tile">
       <span class="k">Active after bedtime (11 pm)</span>
       <span class="v dash-skeleton" data-source="summary" data-field="late_last4">—</span>
       <span class="d" id="d-late"><span data-source="summary" data-field="late_change_pts">—</span> pts vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="late" aria-hidden="true"></svg>
     </div>
     <div class="mp-card mp-tile">
       <span class="k">Worry chats, last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="worry_last4">—</span>
       <span class="d" id="d-worry"><span data-source="summary" data-field="worry_change">—</span> vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="worry" aria-hidden="true"></svg>
     </div>
     <div class="mp-card mp-tile">
       <span class="k">Hours on calls per person, weekly</span>
       <span class="v dash-skeleton" data-source="summary" data-field="calls_last4">—</span>
       <span class="d" id="d-calls"><span data-source="summary" data-field="calls_change">—</span> vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="calls" aria-hidden="true"></svg>
     </div>
   </section>
 
@@ -84,6 +102,7 @@
       <p class="mp-note">Mochi checks every group of 8 or more people against simple rules (late nights with falling mood, skipped breaks, a worry theme on the rise) and suggests an initiative for each. Last 4 weeks against the first 4.</p>
     </header>
     <div class="mp-issues dash-skeleton" id="issue-list" data-source="issues" style="min-height:180px"></div>
+    <div id="good-list"></div>
   </section>
 
   <section class="mp-sec" id="emotions">
@@ -91,7 +110,7 @@
       <h2>How people are feeling</h2>
       <p class="mp-note">From optional mood check-ins and the topic of worry chats. Mochi counts the category on each laptop; what anyone typed never leaves it.</p>
     </header>
-    <div class="mp-grid">
+    <div class="mp-grid two">
       <div class="mp-card mp-wide">
         <h3>Mood check-ins by week</h3>
         <p class="mp-note">Share of check-ins at each mood. Hover a week to see its mix.</p>
@@ -106,7 +125,7 @@
       </div>
       <div class="mp-card">
         <h3>Active after bedtime</h3>
-        <p class="mp-note">Share of active people using their laptop after 11 pm on a work night.</p>
+        <p class="mp-note">Share of active people using their laptop after 11 pm on a work night. The dashed line is the 20% alert line.</p>
         <div class="mp-plot dash-skeleton" id="c-late" data-source="habits"></div>
       </div>
     </div>
@@ -117,7 +136,7 @@
       <h2>Usage and engagement</h2>
       <p class="mp-note">Counts of what people do with Mochi, added up across the company. Team totals are rounded to the nearest 5.</p>
     </header>
-    <div class="mp-grid">
+    <div class="mp-grid two">
       <div class="mp-card">
         <h3>Active people each week</h3>
         <p class="mp-note">People who opened Mochi or answered a reminder that week.</p>
@@ -144,7 +163,7 @@
   <section class="mp-sec" id="teams">
     <header>
       <h2>By team</h2>
-      <p class="mp-note">Last 4 weeks. Red marks a value past the alert line: mood down 0.3 or more, 20% or more after bedtime, or half of breaks skipped.</p>
+      <p class="mp-note">Last 4 weeks. Red marks a value past the alert line: mood down 0.3 or more, 20% or more after bedtime, or half of breaks skipped. Click a heading to sort, or a team to see its numbers.</p>
     </header>
     <div class="mp-card">
       <div class="mp-tablebox">

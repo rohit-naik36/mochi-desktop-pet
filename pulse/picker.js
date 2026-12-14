@@ -16,4 +16,11 @@
     window.PULSE_SCOPE = sel.value;
     window.dash.redraw();
   });
+  // Lets the team table and flagged issues switch the team too.
+  window.pulseSetScope = (team) => {
+    const o = [...sel.options].find((x) => x.value === team && !x.disabled);
+    if (!o || sel.value === team) return;
+    sel.value = team;
+    sel.dispatchEvent(new Event('change'));
+  };
 })();

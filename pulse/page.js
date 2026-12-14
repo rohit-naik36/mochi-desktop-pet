@@ -184,12 +184,13 @@ dash.calc('issue_count', {
   }
 
   // series: [{ key, label, color }]; the first gets a soft area under its line.
-  function lineChart(id, src, series, fmt, tickFmt) {
+  // ref: optional { value, label } drawn as a dashed alert line.
+  function lineChart(id, src, series, fmt, tickFmt, ref) {
     const el = document.getElementById(id);
     if (!gate(el, src)) return;
     const rows = dash.data(src).data.map(r => { const o = { week: new Date(r.week) }; series.forEach(s => o[s.key] = Number(r[s.key])); return o; });
     const H = 220, { svg, w } = svgIn(el, H);
-    const max = d3.max(rows, r => d3.max(series, s => r[s.key]));
+    const max = Math.max(d3.max(rows, r => d3.max(series, s => r[s.key])), ref ? ref.value : 0);
     const ticks = d3.ticks(0, max * 1.1, 4), top = Math.max(max * 1.1, ticks[ticks.length - 1]);
     const last = rows[rows.length - 1];
     const ends = series.map(s => ({ s, txt: s.label + ' ' + fmt(last[s.key]) }));
@@ -201,6 +202,10 @@ dash.calc('issue_count', {
     const xt = [rows[0].week, rows[Math.floor(rows.length / 2)].week, last.week];
     svg.append('g').selectAll('text').data(xt).join('text').attr('class', 'mp-tick').attr('x', x).attr('y', H - 8)
       .attr('text-anchor', (d, i) => i === 0 ? 'start' : i === 2 ? 'end' : 'middle').text(wk);
+    if (ref) {
+      svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(ref.value)).attr('y2', y(ref.value)).style('stroke', 'var(--color-bad)').attr('stroke-opacity', .55).attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('class', 'mp-tick').attr('x', m.l + 4).attr('y', y(ref.value) - 5).text(ref.label);
+    }
     const s0 = series[0], gid = 'g-' + id;
     const grad = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
     [[0, .26], [.25, .16], [.5, .08], [.75, .03], [1, 0]].forEach(([o, a]) => grad.append('stop').attr('offset', o).attr('style', `stop-color:${s0.color};stop-opacity:${a}`));
@@ -274,6 +279,28 @@ dash.calc('issue_count', {
   ];
   legend('theme-legend', THEME_SERIES);
 
+  // A small trend line under each headline figure over the whole pilot, with
+  // a dotted line at the first 4 weeks' average.
+  function sparks(series, tones) {
+    const COL = { good: 'var(--color-ok)', bad: 'var(--color-bad)', flat: 'var(--pulse-chart-reference)' };
+    document.querySelectorAll('.mp-spark').forEach(el => {
+      const vals = series[el.dataset.spark];
+      const svg = d3.select(el); svg.selectAll('*').remove();
+      if (!vals || vals.length < 2 || vals.some(v => !Number.isFinite(v))) return;
+      const w = Math.max(120, el.clientWidth || 160), h = 34, n = vals.length;
+      svg.attr('viewBox', `0 0 ${w} ${h}`).attr('preserveAspectRatio', 'none');
+      const x = d3.scaleLinear([0, n - 1], [2, w - 4]);
+      const [lo, hi] = d3.extent(vals), pad = (hi - lo) * .15 || Math.abs(hi) * .05 || 1;
+      const y = d3.scaleLinear([lo - pad, hi + pad], [h - 3, 3]);
+      // A faint line at the first 4 weeks' average: what the tile compares against.
+      if (n >= 8) { const b = d3.mean(vals.slice(0, 4)); svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(b)).attr('y2', y(b)).style('stroke', 'var(--pulse-chart-muted)').attr('stroke-dasharray', '2 3').attr('vector-effect', 'non-scaling-stroke'); }
+      const c = COL[tones[el.dataset.spark]] || COL.flat;
+      svg.append('path').datum(vals).style('fill', 'none').style('stroke', c).attr('stroke-width', 1.75).attr('stroke-linejoin', 'round').attr('vector-effect', 'non-scaling-stroke')
+        .attr('d', d3.line().x((_, i) => x(i)).y(v => y(v)));
+      svg.append('circle').attr('cx', x(n - 1)).attr('cy', y(vals[n - 1])).attr('r', 2.5).style('fill', c);
+    });
+  }
+
   function tiles() {
     const st = dash.data('summary');
     const set = (sel, txt) => document.querySelectorAll(sel).forEach(e => fill(e, txt));
@@ -296,27 +323,42 @@ dash.calc('issue_count', {
     set('[data-source="summary"][data-field="late_change_pts"]', sgn(s.late_change_pts, v => v.toFixed(1)));
     set('[data-source="summary"][data-field="worry_last4"]', fc(s.worry_last4));
     set('[data-source="summary"][data-field="worry_change"]', sgn(s.worry_change, f0));
-    const tone = (id, good) => { document.getElementById(id).className = 'd ' + (good === null ? 'flat' : good ? 'good' : 'bad'); };
-    tone('d-mood', s.mood_change === 0 ? null : s.mood_change > 0);
-    tone('d-breaks', s.away_change_pts === 0 ? null : s.away_change_pts > 0);
-    tone('d-calls', s.calls_change === 0 ? null : s.calls_change < 0);
-    tone('d-late', s.late_change_pts === 0 ? null : s.late_change_pts < 0);
-    tone('d-worry', s.worry_change === 0 ? null : s.worry_change < 0);
+    const V = window.PulseView;
+    const tone = (id, t) => { document.getElementById(id).className = 'd ' + t; };
+    tone('d-mood', V.tone(s.mood_change, 'mood', true));
+    tone('d-breaks', V.tone(s.away_change_pts, 'pts', true));
+    tone('d-calls', V.tone(s.calls_change, 'ratio', false));
+    tone('d-late', V.tone(s.late_change_pts, 'pts', false));
+    tone('d-worry', V.tone(s.worry_change, 'count', false));
+    if (wst.status === OK) sparks(V.tileSeries(wst.data), {
+      active: 'flat', mood: V.tone(s.mood_change, 'mood', true), away: V.tone(s.away_change_pts, 'pts', true),
+      late: V.tone(s.late_change_pts, 'pts', false), worry: V.tone(s.worry_change, 'count', false), calls: V.tone(s.calls_change, 'ratio', false)
+    });
     const ic = dash.data('issue_count');
     if (ic.status === OK) document.querySelectorAll('[data-source="issue_count"]').forEach(e => fill(e, String(ic.data[0].needs_action)));
   }
 
+  function areaChip(area) {
+    const teams = (window.PULSE_SAMPLE.teams || []).filter(t => !t.hidden).map(t => t.team);
+    if (!teams.includes(area) || area === window.PULSE_SCOPE) { const a = document.createElement('span'); a.className = 'mp-area'; a.textContent = area; return a; }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mp-area link'; b.textContent = area;
+    b.title = 'Show ' + area + ' only'; b.addEventListener('click', () => window.pulseSetScope(area));
+    return b;
+  }
+
   function issues() {
-    const el = document.getElementById('issue-list');
+    const el = document.getElementById('issue-list'), goodEl = document.getElementById('good-list');
+    goodEl.replaceChildren();
     if (!gate(el, 'issues')) return;
     el.replaceChildren();
     const LV = { high: 'Act now', watch: 'Watch', good: 'Working well' };
-    for (const it of dash.data('issues').data) {
-      const c = document.createElement('article'); c.className = 'mp-card mp-issue mp-in';
+    const { needs, good } = window.PulseView.groupIssues(dash.data('issues').data);
+    if (!needs.length) { const p = document.createElement('p'); p.className = 'mp-note mp-clear'; p.textContent = 'Nothing needs action for this group right now.'; el.appendChild(p); }
+    for (const it of needs) {
+      const c = document.createElement('article'); c.className = 'mp-card mp-issue mp-in ' + it.level;
       const top = document.createElement('div'); top.className = 'top';
       const lv = document.createElement('span'); lv.className = 'mp-level ' + it.level; lv.textContent = LV[it.level] || it.level;
-      const ar = document.createElement('span'); ar.className = 'mp-area'; ar.textContent = it.area;
-      top.append(lv, ar);
+      top.append(lv, areaChip(it.area));
       const h = document.createElement('h3'); h.textContent = it.issue;
       const ev = document.createElement('p'); ev.className = 'ev'; ev.textContent = it.evidence;
       ev.setAttribute('data-source', 'issues'); ev.setAttribute('data-field', 'evidence'); ev.setAttribute('data-where', 'id=' + encodeURIComponent(it.id));
@@ -326,17 +368,48 @@ dash.calc('issue_count', {
       act.append(b, p);
       c.append(top, h, ev, act); el.appendChild(c);
     }
+    // What is going well: one card per headline, a line per team.
+    for (const g of good) {
+      const c = document.createElement('article'); c.className = 'mp-card mp-good mp-in';
+      const top = document.createElement('div'); top.className = 'top';
+      const lv = document.createElement('span'); lv.className = 'mp-level good'; lv.textContent = LV.good;
+      const h = document.createElement('h3'); h.textContent = g.issue + (g.items.length > 1 ? ' in ' + g.items.length + ' teams' : '');
+      top.append(lv, h);
+      const ul = document.createElement('ul');
+      for (const i of g.items) { const li = document.createElement('li'); li.append(areaChip(i.area), document.createTextNode(' ' + i.evidence)); ul.appendChild(li); }
+      const p = document.createElement('p'); p.className = 'mp-note'; p.textContent = 'Suggested: ' + g.initiative;
+      c.append(top, ul, p); goodEl.appendChild(c);
+    }
   }
+
+  const sortBy = { key: null, dir: 'desc' };
+  const ths = document.querySelectorAll('#t-teams th[data-field]');
+  ths.forEach(th => {
+    th.tabIndex = 0; th.classList.add('sort');
+    const go = () => {
+      const k = th.dataset.field;
+      sortBy.dir = sortBy.key === k ? (sortBy.dir === 'asc' ? 'desc' : 'asc') : window.PulseView.firstDir(k);
+      sortBy.key = k; teamTable();
+    };
+    th.addEventListener('click', go);
+    th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
 
   function teamTable() {
     const tb = document.querySelector('#t-teams tbody');
     tb.replaceChildren();
+    ths.forEach(th => th.setAttribute('aria-sort', th.dataset.field === sortBy.key ? (sortBy.dir === 'asc' ? 'ascending' : 'descending') : 'none'));
     const st = dash.data('teams_all');
     if (st.status !== OK) return;
-    const rows = st.data.filter(t => !(t.hidden === true || t.hidden === 'true'));
+    let rows = st.data.filter(t => !(t.hidden === true || t.hidden === 'true'));
+    if (sortBy.key) rows = window.PulseView.sortRows(rows, sortBy.key, sortBy.dir);
     for (const t of rows) {
       const tr = document.createElement('tr');
       if (t.team === window.PULSE_SCOPE) tr.className = 'sel';
+      tr.tabIndex = 0; tr.title = t.team === window.PULSE_SCOPE ? 'Click to show all teams' : 'Click to show ' + t.team + ' only';
+      const pick = () => window.pulseSetScope(t.team === window.PULSE_SCOPE ? 'All teams' : t.team);
+      tr.addEventListener('click', pick);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
       const mood = Number(t.mood_change), late = Number(t.late_night_share), skip = Number(t.breaks_skipped);
       const cells = [
         [t.team], [fc(Number(t.people))], [f0(Number(t.active_share))], [Number(t.avg_mood).toFixed(2)],
@@ -355,7 +428,7 @@ dash.calc('issue_count', {
     teamTable();
     moodChart();
     hbars('c-themes', 'themes', 'theme', THEME_SERIES, f0);
-    lineChart('c-late', 'habits', [{ key: 'late_night_share', label: 'After bedtime', color: dash.colors[2] }], f0, f0);
+    lineChart('c-late', 'habits', [{ key: 'late_night_share', label: 'After bedtime', color: dash.colors[2] }], f0, f0, { value: 0.2, label: 'Alert line 20%' });
     activeChart();
     lineChart('c-breaks', 'habits', [{ key: 'breaks_taken_share', label: 'Clicked Done', color: 'var(--pulse-chart-muted)' }, { key: 'breaks_away_share', label: 'Really stepped away', color: dash.colors[0] }], f0, f0);
     lineChart('c-calls', 'weekly', [{ key: 'call_hours_per_person', label: 'Hours on calls', color: dash.colors[3] }], v => d3.format('.1f')(v) + ' h', d3.format('d'));
