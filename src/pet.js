@@ -841,25 +841,13 @@ const stayStill = () => window.PetRules.shouldStayStill({ bubbleSticky, pointerO
 
 function walkStep() {
   if (!bounds) return;
-  const speed = pace().speed;
   const { win, workArea } = bounds;
-  const nextX = win.x + dir * speed;
-  const nextY = win.y + vy;
-  // Turn back only when heading further out: dropped near an edge or over the
-  // taskbar it drifts back in instead of flickering in place.
-  const outLeft = nextX < workArea.x - 30 && dir < 0;
-  const outRight = nextX + win.width > workArea.x + workArea.width + 30 && dir > 0;
-  if (outLeft || outRight) {
-    dir = -dir;
-    petEl.classList.toggle('facing-left', dir < 0);
-    return;
-  }
-  const outTop = nextY < workArea.y - 30 && vy < 0;
-  const outBottom = nextY + win.height > workArea.y + workArea.height && vy > 0;
-  if (outTop) { vy = -vy; return; }
-  if (outBottom) { vy = 0; return; } // over the taskbar or Dock: drift along it
-  win.x = nextX;
-  win.y = nextY;
+  const s = window.PetRules.wanderStep(win, workArea, dir, vy, pace().speed);
+  if (s.dir !== dir) petEl.classList.toggle('facing-left', s.dir < 0);
+  dir = s.dir; vy = s.vy;
+  if (!s.moved) return;
+  win.x = s.x;
+  win.y = s.y;
   window.pet.moveTo(win.x, win.y);
 }
 
