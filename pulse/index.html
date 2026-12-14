@@ -10,6 +10,7 @@
 <body>
 <section id="signin" class="signin" hidden>
   <form id="signin-form" class="signin-card">
+    <img class="signin-mark" src="icon.png" alt="" width="44" height="44">
     <h1>Mochi Pulse</h1>
     <p>Team wellbeing totals for your company. Enter the Pulse key Little Smoke Studio gave you.</p>
     <label for="key">Pulse key</label>
@@ -20,75 +21,83 @@
     <button type="button" id="sample" class="link">Or look around with sample data</button>
   </form>
 </section>
-<div class="wrap" id="app" hidden>
-<div class="mp">
-  <header class="mp-head" id="top">
-    <div class="mp-top">
-      <h1>Mochi Pulse</h1>
+<div class="shell" id="app" hidden>
+<aside class="side mp-nav" aria-label="Pulse">
+  <div class="brand"><img src="icon.png" alt="" width="30" height="30"><span>Mochi Pulse</span></div>
+  <label class="mp-pick"><span>Showing</span>
+    <select id="scope" aria-label="Team"></select>
+  </label>
+  <nav class="mp-links" aria-label="Sections">
+    <a href="#top">Overview</a>
+    <a href="#issues">Flagged <b class="count" data-source="issue_count" data-field="needs_action"></b></a>
+    <a href="#emotions">Feelings</a>
+    <a href="#engagement">Usage</a>
+    <a href="#teams">By team</a>
+    <a href="#checkins">Weekly question</a>
+    <a href="#campaigns">Campaigns</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+  <div class="mp-actions" aria-label="Reports">
+    <span class="side-h">Reports for leadership</span>
+    <button type="button" class="mp-btn" id="r-pilot">Pilot report <small>PDF</small></button>
+    <button type="button" class="mp-btn" id="r-quarter">Quarterly review <small>PDF</small></button>
+    <button type="button" class="mp-btn" id="r-brsr">BRSR figures <small>CSV</small></button>
+    <span class="mp-note" id="r-msg" role="status"></span>
+  </div>
+  <div class="side-foot">
+    <span class="mp-chip sample">Sample data for a demo</span>
+    <span class="mp-chip" id="seats" hidden></span>
+    <span class="mp-chip">Groups of 8 or more only</span>
+    <button type="button" id="signout" class="link">Sign out</button>
+  </div>
+</aside>
+<main class="mp">
+  <header class="mp-head hero" id="top">
+    <div class="hero-copy">
+      <h1 id="company-line">Mochi Pulse</h1>
+      <span class="hero-scope" id="hero-scope" hidden></span>
+      <p class="hero-dates" id="pilot-dates"></p>
+      <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
     </div>
-    <div class="mp-meta">
-      <span id="company-line">—</span>
-      <span class="mp-chip sample">Sample data for a demo</span>
-      <span class="mp-chip" id="seats" hidden></span>
-      <button type="button" id="signout" class="mp-chip link">Sign out</button>
-      <span class="mp-chip">Groups of 8 or more only</span>
-    </div>
-    <div class="mp-actions" aria-label="Reports">
-      <button type="button" class="mp-btn" id="r-pilot">Pilot report (PDF)</button>
-      <button type="button" class="mp-btn" id="r-quarter">Quarterly review (PDF)</button>
-      <button type="button" class="mp-btn" id="r-brsr">BRSR figures (CSV)</button>
-      <span class="mp-note" id="r-msg" role="status"></span>
-    </div>
-    <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
+    <figure class="hero-chart">
+      <figcaption>Average mood each week, 1 to 5</figcaption>
+      <div class="mp-plot" id="c-pulse" data-source="weekly"></div>
+      <p class="hero-key" id="pulse-key"></p>
+    </figure>
   </header>
 
-  <nav class="mp-nav" aria-label="Sections">
-    <div class="mp-links">
-      <a href="#issues">Flagged</a>
-      <a href="#emotions">Feelings</a>
-      <a href="#engagement">Usage</a>
-      <a href="#teams">By team</a>
-      <a href="#checkins">Weekly question</a>
-      <a href="#campaigns">Campaigns</a>
-      <a href="#privacy">Privacy</a>
-    </div>
-    <label class="mp-pick">Showing
-      <select id="scope" aria-label="Team"></select>
-    </label>
-  </nav>
-
   <section class="mp-tiles" aria-label="Headline figures">
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Active people, latest week</span>
       <span class="v dash-skeleton" data-source="weekly" data-field="active" data-row="11" data-fetchpriority="high">—</span>
       <span class="d flat" id="d-active">of <span data-source="weekly" data-field="enrolled" data-row="11">—</span> enrolled</span>
       <svg class="mp-spark" data-spark="active" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Average mood (1 to 5), last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="mood_last4">—</span>
       <span class="d" id="d-mood"><span data-source="summary" data-field="mood_change">—</span> vs first 4 weeks</span>
       <svg class="mp-spark" data-spark="mood" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Breaks with real time away</span>
       <span class="v dash-skeleton" data-source="summary" data-field="away_last4">—</span>
       <span class="d" id="d-breaks"><span data-source="summary" data-field="away_change_pts">—</span> pts vs first 4 weeks · <span data-source="summary" data-field="breaks_last4">—</span> clicked Done</span>
       <svg class="mp-spark" data-spark="away" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Active after bedtime (11 pm)</span>
       <span class="v dash-skeleton" data-source="summary" data-field="late_last4">—</span>
       <span class="d" id="d-late"><span data-source="summary" data-field="late_change_pts">—</span> pts vs first 4 weeks</span>
       <svg class="mp-spark" data-spark="late" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Worry chats, last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="worry_last4">—</span>
       <span class="d" id="d-worry"><span data-source="summary" data-field="worry_change">—</span> vs first 4 weeks</span>
       <svg class="mp-spark" data-spark="worry" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Hours on calls per person, weekly</span>
       <span class="v dash-skeleton" data-source="summary" data-field="calls_last4">—</span>
       <span class="d" id="d-calls"><span data-source="summary" data-field="calls_change">—</span> vs first 4 weeks</span>
@@ -233,9 +242,7 @@
       </ul></div>
     </div>
   </section>
-</div>
-
-
+</main>
 </div>
 <article id="report" class="report" aria-hidden="true"></article>
 <script src="vendor/d3.min.js"></script>

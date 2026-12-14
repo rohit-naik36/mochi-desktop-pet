@@ -225,6 +225,71 @@ dash.calc('issue_count', {
       .on('mouseleave', () => { tip.hidden = true; dots.forEach(d => d.attr('visibility', 'hidden')); });
   }
 
+  // The pulse band: weekly average mood for the group picked, drawn once on
+  // load, with the first and last 4 weeks' averages marked.
+  let pulseDrawn = false;
+  function pulseHero() {
+    const sc = document.getElementById('hero-scope');
+    if (sc) { sc.hidden = window.PULSE_SCOPE === 'All teams'; sc.textContent = window.PULSE_SCOPE; }
+    const el = document.getElementById('c-pulse');
+    if (!el || !gate(el, 'weekly')) return;
+    const rows = dash.data('weekly').data.map(r => ({ week: new Date(r.week), v: Number(r.avg_mood) }));
+    if (rows.length < 2) return;
+    const H = 200, { svg, w } = svgIn(el, H);
+    const [lo, hi] = d3.extent(rows, r => r.v), pad = Math.max(.12, (hi - lo) * .35);
+    const y = d3.scaleLinear([lo - pad, hi + pad], [H - 24, 10]);
+    const yt = y.ticks(4);
+    const m = { l: textW(svg, yt.map(d3.format('.1f'))) + 10, r: 56 };
+    const x = d3.scaleUtc(d3.extent(rows, r => r.week), [m.l, w - m.r]);
+    svg.append('g').selectAll('line').data(yt).join('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y).attr('y2', y).style('stroke', 'rgba(255,255,255,.07)');
+    svg.append('g').selectAll('text').data(yt).join('text').attr('class', 'mp-tick').attr('x', m.l - 8).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').text(d3.format('.1f'));
+    const last = rows[rows.length - 1];
+    const xt = [rows[0].week, rows[Math.floor(rows.length / 2)].week, last.week];
+    svg.append('g').selectAll('text').data(xt).join('text').attr('class', 'mp-tick').attr('x', x).attr('y', H - 4)
+      .attr('text-anchor', (d, i) => i === 0 ? 'start' : i === 2 ? 'end' : 'middle').text(wk);
+    if (rows.length >= 8) {
+      const avg = (rs) => d3.mean(rs, r => r.v);
+      const keys = [];
+      for (const [rs, label] of [[rows.slice(0, 4), 'first 4 weeks'], [rows.slice(-4), 'last 4 weeks']]) {
+        const v = avg(rs), x1 = x(rs[0].week), x2 = x(rs[rs.length - 1].week);
+        svg.append('line').attr('x1', x1).attr('x2', x2).attr('y1', y(v)).attr('y2', y(v)).style('stroke', '#aab0c8').attr('stroke-dasharray', '3 4').attr('stroke-opacity', .8);
+        keys.push(label + ' ' + v.toFixed(2));
+      }
+      const key = document.getElementById('pulse-key');
+      key.replaceChildren(document.createElement('i'), 'Averages: ' + keys.join(', '));
+    }
+    const grad = svg.append('defs').append('linearGradient').attr('id', 'g-pulse').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    grad.append('stop').attr('offset', 0).attr('style', 'stop-color:#ff9f5a;stop-opacity:.32');
+    grad.append('stop').attr('offset', 1).attr('style', 'stop-color:#ff9f5a;stop-opacity:0');
+    const curve = d3.curveMonotoneX;
+    svg.append('path').datum(rows).style('fill', 'url(#g-pulse)').attr('d', d3.area().curve(curve).x(r => x(r.week)).y0(H - 24).y1(r => y(r.v)));
+    const line = svg.append('path').datum(rows).style('fill', 'none').style('stroke', '#ff9f5a').attr('stroke-width', 2.75).attr('stroke-linecap', 'round')
+      .attr('d', d3.line().curve(curve).x(r => x(r.week)).y(r => y(r.v)));
+    if (!pulseDrawn) { const len = line.node().getTotalLength(); line.attr('class', 'pulse-draw').attr('style', `fill:none;stroke:#ff9f5a;--len:${len}`); pulseDrawn = true; }
+    svg.append('circle').attr('cx', x(last.week)).attr('cy', y(last.v)).attr('r', 9).style('fill', '#ff9f5a').attr('fill-opacity', .22);
+    svg.append('circle').attr('cx', x(last.week)).attr('cy', y(last.v)).attr('r', 4.5).style('fill', '#ff9f5a');
+    svg.append('text').attr('class', 'mp-lab').attr('x', x(last.week) + 14).attr('y', y(last.v)).attr('dy', '0.32em').style('font-size', '15px').style('font-weight', 700).text(last.v.toFixed(2));
+    const tip = tipFor(el), dot = svg.append('circle').attr('r', 4).style('fill', '#fff').attr('visibility', 'hidden');
+    const bis = d3.bisector(r => r.week).center;
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', w - m.l - m.r).attr('height', H - 24).style('fill', 'transparent')
+      .on('mousemove', ev => { const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; dot.attr('cx', x(r.week)).attr('cy', y(r.v)).attr('visibility', 'visible'); const [ex, ey] = d3.pointer(ev, el); showTip(el, tip, 'Week of ' + wk(r.week), [{ text: 'Average mood  ' + r.v.toFixed(2) }], ex, ey); })
+      .on('mouseleave', () => { tip.hidden = true; dot.attr('visibility', 'hidden'); });
+  }
+
+  // Marks the sidebar link for the section in view.
+  (function spy() {
+    const links = [...document.querySelectorAll('.mp-links a')];
+    const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    if (!('IntersectionObserver' in window) || !secs.length) return;
+    const seen = new Map();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen.set(e.target, e.isIntersecting ? e.intersectionRect.top : null));
+      const on = secs.find(sec => seen.get(sec) != null) || secs[0];
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + on.id));
+    }, { rootMargin: '0px 0px -60% 0px' });
+    secs.forEach(sec => io.observe(sec));
+  })();
+
   function activeChart() {
     const el = document.getElementById('c-active');
     if (!gate(el, 'weekly')) return;
@@ -424,6 +489,7 @@ dash.calc('issue_count', {
 
   dash.onData(() => {
     tiles();
+    pulseHero();
     issues();
     teamTable();
     moodChart();

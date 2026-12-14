@@ -10,8 +10,9 @@
   }
   const fmt = d3.utcFormat('%b %-d, %Y');
   const end = new Date(S.weeks[S.weeks.length - 1]); end.setUTCDate(end.getUTCDate() + 6);
-  document.getElementById('company-line').textContent =
-    S.company + ' · ' + S.weeks.length + '-week pilot · ' + fmt(new Date(S.weeks[0])) + ' to ' + fmt(end);
+  document.getElementById('company-line').textContent = S.company;
+  document.getElementById('pilot-dates').textContent =
+    S.weeks.length + '-week pilot, ' + fmt(new Date(S.weeks[0])) + ' to ' + fmt(end);
   sel.addEventListener('change', () => {
     window.PULSE_SCOPE = sel.value;
     window.dash.redraw();
