@@ -113,11 +113,51 @@
 
   const norm = (text) => ' ' + String(text || '').toLowerCase().replace(/[’']/g, "'") + ' ';
 
-  function situationFor(text, topicId) {
+  // The situation a worry names outright (a situation word, or good news), or null.
+  function namedSituation(text, topicId) {
     if (topicId === 'good') return 'good_news';
     const t = norm(text);
     for (const [key, re] of SITUATIONS) if (re.test(t)) return key;
-    return BY_TOPIC[topicId] || 'general';
+    return null;
+  }
+  function situationFor(text, topicId) {
+    return namedSituation(text, topicId) || BY_TOPIC[topicId] || 'general';
+  }
+
+  // Smart matching (worry-embed.js): how close the worry is to each situation's example worries,
+  // and the closest lines in each situation. A situation the worry names outright still wins.
+  // Otherwise the closest situation is used only when it is clearly ahead; when unsure, the rules
+  // below decide (and fall back to the general lines) exactly as before.
+  // Within the situation, the same fit rules apply, and Mochi picks among the few closest lines.
+  const SMART = { minSituation: 0.3, margin: 0.02, pickFrom: 4, within: 0.08 };
+  // A wrong guess here hurts most ("I'm so sorry for your loss" to someone who got promoted), so
+  // smart matching needs a clearer lead for these. Good news only comes from worry.js saying so.
+  const SENSITIVE = { grief: { min: 0.4, margin: 0.05 }, job_loss: { min: 0.4, margin: 0.05 }, good_news: { min: 2, margin: 2 } };
+  function smartSituation(ranked, opts) {
+    const named = namedSituation(opts.text, opts.topic);
+    if (named) return named;
+    const [first, second] = ranked.situations || [];
+    const need = SENSITIVE[first && first.s] || {};
+    if (!first || first.score < Math.max(SMART.minSituation, need.min || 0)) return null;
+    if (second && first.score - second.score < Math.max(SMART.margin, need.margin || 0)) return null;
+    return first.s;
+  }
+  function smartPick(ranked, data, opts, facts, hour) {
+    if (!ranked || !Array.isArray(ranked.lines)) return null;
+    const situation = smartSituation(ranked, opts);
+    if (!situation) return null;
+    const lines = data[situation] || {};
+    const want = opts.heavy ? 'heavy' : null;
+    const pool = [];
+    for (const r of ranked.lines) {
+      if (r.s !== situation) continue;
+      const line = (lines[r.l] || [])[r.i];
+      if (line && fits(line[0], situation, facts, hour)) pool.push({ line, l: r.l, score: r.score + (want && r.l === want ? 0.05 : 0) });
+    }
+    if (!pool.length) return null;
+    pool.sort((a, b) => b.score - a.score);
+    const best = pick(pool.filter((p) => p.score >= pool[0].score - SMART.within).slice(0, SMART.pickFrom));
+    return { situation, intensity: best.l, pool: [best.line] };
   }
 
   // { text, endsWithStep, situation, intensity } or null when there is no bank.
@@ -128,14 +168,19 @@
     if (!data || !data[skin]) return null;
     const facts = worryFacts(norm(opts.text));
     const hour = Number.isInteger(opts.hour) ? opts.hour : null;
-    let situation = situationFor(opts.text, opts.topic);
-    const lines = data[skin][situation] || {};
-    const order = opts.heavy ? ['heavy', 'everyday', 'light'] : ['everyday', 'light', 'heavy'];
-    let intensity = null;
-    let pool = [];
-    for (const lvl of order) {
-      pool = (lines[lvl] || []).filter(([t]) => fits(t, situation, facts, hour));
-      if (pool.length) { intensity = lvl; break; }
+    // opts.ranked: lines ranked by meaning (worry-embed.js). Without it, or when nothing ranked
+    // fits, the rules below pick as before.
+    const smart = smartPick(opts.ranked, data[skin], opts, facts, hour);
+    let situation = smart ? smart.situation : situationFor(opts.text, opts.topic);
+    let intensity = smart ? smart.intensity : null;
+    let pool = smart ? smart.pool : [];
+    if (!smart) {
+      const lines = data[skin][situation] || {};
+      const order = opts.heavy ? ['heavy', 'everyday', 'light'] : ['everyday', 'light', 'heavy'];
+      for (const lvl of order) {
+        pool = (lines[lvl] || []).filter(([t]) => fits(t, situation, facts, hour));
+        if (pool.length) { intensity = lvl; break; }
+      }
     }
     if (!pool.length) { situation = 'general'; intensity = 'everyday'; pool = GENERAL; }
     const [raw, flags] = pick(pool);
@@ -152,9 +197,9 @@
     else if (!opens && !lightens && fitting(closers.door).length) closer = pick(fitting(closers.door));
     const name = String(opts.name || '').trim();
     const text = (raw + (closer ? ' ' + closer : '')).replace(/\{n\}/g, name ? ', ' + name : '');
-    return { text, endsWithStep: opens || (!!closer && intensity !== 'heavy' && situation !== 'venting'), situation, intensity };
+    return { text, endsWithStep: opens || (!!closer && intensity !== 'heavy' && situation !== 'venting'), situation, intensity, smart: !!smart };
   }
 
-  root.WorryBank = { reply, situationFor, worryFacts, fits, SKINS, GENERAL };
+  root.WorryBank = { reply, situationFor, namedSituation, worryFacts, fits, SKINS, GENERAL, SMART };
   if (typeof module !== 'undefined') module.exports = root.WorryBank;
 })(typeof window !== 'undefined' ? window : globalThis);

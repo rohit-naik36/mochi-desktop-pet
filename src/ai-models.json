@@ -1,5 +1,6 @@
 {
   "bundled": "qwen3.5-2b",
+  "embedder": { "id": "all-minilm-l6-v2", "name": "all-MiniLM-L6-v2 (smart worry matching)", "repo": "second-state/All-MiniLM-L6-v2-Embedding-GGUF", "match": "all-MiniLM-L6-v2-Q8_0\\.gguf$" },
   "models": {
     "qwen3.5-2b": { "name": "Qwen3.5 2B", "repo": "unsloth/Qwen3.5-2B-GGUF", "match": "Q4_K_M\\.gguf$" },
     "qwen3.5-0.8b": { "name": "Qwen3.5 0.8B", "repo": "unsloth/Qwen3.5-0.8B-GGUF", "match": "Q4_K_M\\.gguf$" }

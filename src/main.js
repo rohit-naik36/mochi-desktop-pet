@@ -9,6 +9,7 @@ const Company = require('./company');
 const Campaigns = require('./campaigns');
 const Calls = require('./calls');
 const Ai = require('./ai');
+const WorryEmbed = require('./worry-embed');
 const Apps = require('./apps');
 const Device = require('./device');
 const Idle = require('./idle');
@@ -151,6 +152,7 @@ function openPlay(game) {
   if (hidingUntil) return;
   if (!GAMES.includes(game)) game = undefined;
   if (game === 'worry' && aiOn()) Ai.warm(); // ready by the time they've typed
+  if (game === 'worry') warmSmartMatch();
   if (playWin && !playWin.isDestroyed()) { playWin.focus(); return; }
   const pb = winPos();
   const wa = screen.getDisplayMatching(pb).workArea;
@@ -208,6 +210,40 @@ const aiOn = () => state.ai.on && teamsOn();
 ipcMain.handle('ai-reply', (_e, req = {}) => {
   if (!aiOn() || Ai.status().state !== 'ready' || !Ai.allowed(req.r, req.text)) return null;
   return Ai.reply({ text: req.text, lang: req.lang, name: state.userName, pet: state.name, skin: state.skin });
+});
+
+// ---------- smart worry matching (prototype) ----------
+
+// A small model that ships with Mochi finds the bank lines closest in meaning to the worry
+// (worry-embed.js). Runs on this computer; nothing is sent. Until it's ready, or if the model
+// isn't in this build, worry-bank.js picks by its rules as before.
+let smartMatch = null;
+function getSmartMatch() {
+  if (smartMatch) return smartMatch;
+  const CFG = require('./ai-models.json');
+  const base = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..');
+  const cacheFile = path.join(app.getPath('userData'), 'worry-vectors.bin');
+  require('./worry-bank-data');
+  smartMatch = WorryEmbed.create({
+    modelPath: path.join(base, 'models', CFG.embedder.id + '.gguf'),
+    modelId: CFG.embedder.id,
+    vectorFiles: [path.join(base, 'models', 'worry-vectors.bin'), cacheFile],
+    cacheFile,
+    data: globalThis.WorryBankData,
+  });
+  return smartMatch;
+}
+function warmSmartMatch() {
+  if (process.env.MOCHI_SMART_MATCH === '0') return;
+  const m = getSmartMatch();
+  if (m.available()) m.warm(state.skin || 'smoke');
+}
+ipcMain.handle('worry-match', (e, text) => {
+  if (process.env.MOCHI_SMART_MATCH === '0' || !playWin || playWin.isDestroyed() || e.sender !== playWin.webContents) return null;
+  const m = getSmartMatch();
+  if (!m.available()) return null;
+  const late = new Promise((resolve) => setTimeout(() => resolve(null), 800)); // slower than this: the rules' pick stands
+  return Promise.race([m.match(String(text || ''), state.skin || 'smoke').catch(() => null), late]);
 });
 
 // ---------- voice input (optional, English, on this PC only) ----------

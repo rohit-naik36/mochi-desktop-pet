@@ -38,7 +38,8 @@
         "from": "models",
         "to": "models",
         "filter": [
-          "*.gguf"
+          "*.gguf",
+          "worry-vectors.bin"
         ]
       }
     ],
