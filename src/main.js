@@ -137,7 +137,12 @@ function createWindow() {
   // Clicks pass through empty space until the pointer is over the pet.
   if (!process.env.MOCHI_DEBUG) win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'pet.html'));
-  win.webContents.on('did-finish-load', () => win.webContents.send('state', state));
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.send('state', state);
+    // The first placement can happen before the page is listening.
+    win.webContents.send('flip', flipped);
+    win.webContents.send('clip', clip);
+  });
 }
 
 let playWin = null;
@@ -176,7 +181,10 @@ function openPlay(game) {
     },
   });
   playWin.setAlwaysOnTop(true, 'floating'); // above normal windows, not above everything
-  const query = { px: String(pb.x - wa.x + PET_CX), py: String(pb.y - wa.y + PET_CY) };
+  // The pet may sit over the taskbar or at the very edge; the play layer only
+  // covers the work area, so start the buddy just inside it.
+  const inside = (v, max) => Math.min(Math.max(v, 60), max - 61);
+  const query = { px: String(inside(pb.x - wa.x + PET_CX, wa.width)), py: String(inside(pb.y - wa.y + PET_CY, wa.height)) };
   if (game) query.game = game;
   if (Demo && game === 'worry' && Demo.worryText()) query.demoWorry = Demo.worryText();
   playWin.loadFile(path.join(__dirname, 'play.html'), { query });
@@ -991,18 +999,25 @@ ipcMain.on('mouse-over-pet', (_e, over) => {
 // All moves go through placeAt so the window keeps its exact size. On Windows
 // with display scaling, setPosition alone lets the size creep by a pixel each
 // call, which slowly pushed the pet down behind the taskbar.
+// The buddy may be dragged right up to the screen edges and over the taskbar
+// or Dock; the speech bubble then moves in so it stays fully on screen.
 function placeAt(x, y) {
   if (gone()) return;
-  const wa = screen.getDisplayNearestPoint({ x: x + WIN_W / 2, y: y + WIN_H / 2 }).workArea;
-  const p = Placement.place(x, y, wa, WIN_W, WIN_H);
+  const display = screen.getDisplayNearestPoint({ x: Math.round(x + WIN_W / 2), y: Math.round(y + WIN_H / 2) });
+  const p = Placement.place(x, y, display.workArea, WIN_W, WIN_H, display.bounds);
   if (p.flipped !== flipped) { flipped = p.flipped; win.webContents.send('flip', flipped); }
+  if (p.clipLeft !== clip.left || p.clipRight !== clip.right) {
+    clip = { left: p.clipLeft, right: p.clipRight };
+    win.webContents.send('clip', clip);
+  }
   flipShift = p.shift;
   win.setBounds({ x: p.x, y: p.y + p.shift, width: WIN_W, height: WIN_H });
 }
 
 // Near the top of the screen the window is drawn flipped and sits lower, so
-// everything else reads the position without that shift.
-let flipped = false, flipShift = 0;
+// everything else reads the position without that shift. clip is how much of
+// the window is off the screen at each side, for the bubble.
+let flipped = false, flipShift = 0, clip = { left: 0, right: 0 };
 const winPos = () => { const b = win.getBounds(); return { ...b, y: b.y - flipShift }; };
 
 // Wandering sends absolute positions so slow sub-pixel drift isn't lost to rounding.
