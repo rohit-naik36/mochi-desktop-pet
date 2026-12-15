@@ -96,6 +96,14 @@ const CASES = [
   ['I said something awkward in the standup and cannot stop replaying it', ['mistake', 'self_criticism'], []],
 ];
 
+// SET=heldout scores the held-out worries in test/fixtures/worries-heldout.json instead.
+// Tune on the cases above only; score held-out once you are done.
+// Otherwise the dev set: the cases above plus test/fixtures/worries-dev.json.
+const fixture = (name) => JSON.parse(fs.readFileSync(root + `test/fixtures/${name}.json`, 'utf8')).cases
+  .map(([text, ok, never]) => [text, ok, (never || []).map((w) => new RegExp(`\\b${w}\\b`, 'i'))]);
+if (process.env.SET === 'heldout') CASES.splice(0, CASES.length, ...fixture('worries-heldout'));
+else CASES.push(...fixture('worries-dev'));
+
 const now = () => Number(process.hrtime.bigint() / 1000n) / 1000;
 const pct = (n, d) => `${Math.round((100 * n) / d)}%`;
 
@@ -125,7 +133,7 @@ function bankLine(skin, text) {
 }
 
 const methods = OLD ? ['old', 'rules', 'smart'] : ['rules', 'smart'];
-const stats = Object.fromEntries(methods.map((m) => [m, { right: 0, general: 0, wrong: 0, bad: 0, n: 0, sim: 0, simN: 0 }]));
+const stats = Object.fromEntries(methods.map((m) => [m, { right: 0, general: 0, generalOk: 0, wrong: 0, bad: 0, good: 0, n: 0, sim: 0, simN: 0 }]));
 const matchMs = [];
 const examples = [];
 for (const [text, ok, bad] of CASES) {
@@ -142,11 +150,14 @@ for (const [text, ok, bad] of CASES) {
         const r = Worry.respond(text, '', 'en', null, skin, m === 'smart' ? { ranked } : {});
         if (!r.bank) continue;
         S.n++;
-        if (r.bank === 'general') S.general++;
+        const ruledOut = bad.some((re) => re.test(r.comfort));
+        if (r.bank === 'general') { S.general++; if (ok.includes('general')) S.generalOk++; }
         else if (ok.includes(r.bank)) S.right++;
         else S.wrong++;
-        if (bad.some((re) => re.test(r.comfort))) { S.bad++; if (process.env.DEBUG) console.error('RULED OUT', m, text, '->', r.comfort); }
-        if (process.env.DEBUG && r.bank !== 'general' && !ok.includes(r.bank) && i === 0) console.error('WRONG', m, skin, text, '->', r.bank);
+        // Fits: the right situation, or the neutral line for a worry too vague to name one, and nothing ruled out.
+        if ((ok.includes(r.bank)) && !ruledOut) S.good++;
+        if (ruledOut) { S.bad++; if (process.env.DEBUG) console.error('RULED OUT', m, text, '->', r.comfort); }
+        if (process.env.DEBUG && !ok.includes(r.bank) && i === 0) console.error('WRONG', m, skin, text, '->', r.bank);
         const line = judge && r.bank !== 'general' ? bankLine(skin, r.comfort) : null;
         const sim = line ? judgeScore(q, skin, line) : null;
         if (sim != null) { S.sim += sim; S.simN++; }
@@ -159,11 +170,12 @@ for (const [text, ok, bad] of CASES) {
 globalThis.WorryBank = Rules;
 
 console.log(`Cases: ${CASES.length} worries x ${SKINS.length} buddies x ${RUNS} picks\n`);
-console.log('| | right situation | general (safe, unspecific) | wrong situation | says something the worry rules out |' + (judge ? ' closeness (judge model) |' : ''));
-console.log('|---|---|---|---|---|' + (judge ? '---|' : ''));
+console.log('| | fits (score) | right situation | general (safe, unspecific) | wrong situation | says something the worry rules out |' + (judge ? ' closeness (judge model) |' : ''));
+console.log('|---|---|---|---|---|---|' + (judge ? '---|' : ''));
+const p1 = (n, d) => `${Math.round((1000 * n) / d) / 10}%`;
 for (const m of methods) {
   const S = stats[m];
-  console.log(`| ${m} | ${pct(S.right, S.n)} | ${pct(S.general, S.n)} | ${pct(S.wrong, S.n)} | ${pct(S.bad, S.n)} |` + (judge ? ` ${S.simN ? (S.sim / S.simN).toFixed(3) : '-'} |` : ''));
+  console.log(`| ${m} | ${p1(S.good, S.n)} | ${p1(S.right, S.n)} | ${p1(S.general, S.n)} | ${p1(S.wrong, S.n)} | ${p1(S.bad, S.n)} |` + (judge ? ` ${S.simN ? (S.sim / S.simN).toFixed(3) : '-'} |` : ''));
 }
 matchMs.sort((a, b) => a - b);
 const q = (p) => matchMs[Math.floor(p * (matchMs.length - 1))].toFixed(1);

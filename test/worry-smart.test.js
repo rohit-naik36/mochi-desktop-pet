@@ -52,37 +52,49 @@ test('it picks among the closest lines, not the whole situation', () => {
   }
 });
 
-test('a situation the worry names outright still wins, and the fit rules still apply', () => {
+test('a situation the worry names outright wins when the classifier agrees it is close, and the fit rules still apply', () => {
   const text = 'I am nervous about an interview today';
   for (const skin of Bank.SKINS) for (let i = 0; i < 20; i++) {
-    // The ranking prefers grief lines and night-before exam lines; neither may come through.
-    const ranked = rankedFor(skin, 'grief', { score: 0.9 });
+    // The classifier puts grief first but exams second; the ranking also offers night-before lines.
+    const ranked = rankedFor(skin, 'grief', { score: 0.9, second: 0.8 });
+    ranked.situations[1].s = 'exams_interviews';
     ranked.lines.push(...Embed.bankLines(DATA, skin).filter((x) => x.s === 'exams_interviews').map((x) => ({ s: x.s, l: x.l, i: x.i, score: 0.8 })));
     const r = Bank.reply({ skin, text, topic: 'study', hour: 9, ranked });
     assert.ok(['exams_interviews', 'general'].includes(r.situation), r.situation);
     assert.ok(!NIGHT_BEFORE.test(r.text), r.text);
   }
+  // A situation word the classifier doesn't rank near the top is a false alarm ("my mum" in a health worry).
+  const text2 = 'my mum is in hospital and I am far away';
+  assert.strictEqual(Bank.namedSituation(text2, 'people'), 'relationships');
+  const r = Bank.reply({ skin: 'smoke', text: text2, topic: 'people', hour: 10, ranked: rankedFor('smoke', 'health_worry') });
+  assert.strictEqual(r.situation, 'health_worry');
 });
 
-test('when unsure (too far or too close a call), the rules decide as before', () => {
+test('a worry the classifier calls vague gets the general lines; no ranking means the rules decide', () => {
   const text = 'work is stressing me out';
-  for (const ranked of [rankedFor('smoke', 'money', { score: 0.2, second: 0.1 }), rankedFor('smoke', 'money', { score: 0.5, second: 0.49 }), null, { situations: [], lines: [] }]) {
+  const vague = Bank.reply({ skin: 'smoke', text, topic: 'work', hour: 10, ranked: rankedFor('smoke', 'general') });
+  assert.strictEqual(vague.situation, 'general');
+  assert.ok(Bank.GENERAL.some(([t]) => vague.text.startsWith(t.replace(/\{n\}/g, ''))), vague.text);
+  for (const ranked of [null, { situations: [], lines: [] }]) {
     const r = Bank.reply({ skin: 'smoke', text, topic: 'work', hour: 10, ranked });
     assert.strictEqual(r.situation, 'general');
     assert.strictEqual(r.smart, false);
   }
 });
 
-test('loss and good-news lines need the worry to say so, or a much clearer lead', () => {
+test('loss and good-news lines need a clear lead', () => {
   const text = 'I got promoted but I do not think I deserve this';
   for (const s of ['job_loss', 'grief', 'good_news']) {
-    const r = Bank.reply({ skin: 'smoke', text, topic: 'work', hour: 10, ranked: rankedFor('smoke', s, { score: 0.35, second: 0.32 }) });
+    const r = Bank.reply({ skin: 'smoke', text, topic: 'work', hour: 10, ranked: rankedFor('smoke', s, { score: 0.35, second: 0.3 }) });
     assert.notStrictEqual(r.situation, s);
   }
-  const clear = Bank.reply({ skin: 'smoke', text: 'we had to put our dog down', topic: null, hour: 10, ranked: rankedFor('smoke', 'grief', { score: 0.45, second: 0.38 }) });
+  const clear = Bank.reply({ skin: 'smoke', text: 'we had to put our dog down', topic: null, hour: 10, ranked: rankedFor('smoke', 'grief', { score: 0.6, second: 0.2 }) });
   assert.strictEqual(clear.situation, 'grief');
-  const never = Bank.reply({ skin: 'smoke', text: 'half the team was let go', topic: 'work', hour: 10, ranked: rankedFor('smoke', 'good_news', { score: 0.9, second: 0.1 }) });
-  assert.notStrictEqual(never.situation, 'good_news');
+});
+
+test('"my uncle passed" is a loss, not good news; "I passed my exam" still is', () => {
+  for (const t of ['my uncle passed this morning', 'my dog passed last night', 'grandma passed']) assert.notStrictEqual(Worry.feeling(t), 'good', t);
+  for (const t of ['I passed my exam!', 'she passed her driving test']) assert.strictEqual(Worry.feeling(t), 'good', t);
 });
 
 test('worry.js passes the ranking through and says when it was used', () => {

@@ -470,9 +470,13 @@
       : new RegExp(`[^a-z]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z]`).test(t)));
   }
 
+  // "my uncle passed this morning": someone died, not an exam passed.
+  const LOSS = /\b(mum|mom|mother|dad|father|papa|uncle|aunt|auntie|grand\w*|nana|nani|dada|dadi|brother|sister|friend|wife|husband|partner|son|daughter|cousin|colleague|teacher|neighbou?r|dog|cat|pet|he|she|they)\s+(has\s+|have\s+|just\s+)?passed\b(?!\s+(my|the|his|her|their|an?|all|it)\b)/;
+
   function feeling(text) {
     if (hits(text, FEEL_WORDS.hopeless)) return 'hopeless';
     const t = text.toLowerCase();
+    if (LOSS.test(t)) return 'low';
     if (hits(text, FEEL_WORDS.good) && !NOT_YET.test(t)) {
       if (LETDOWN.test(t)) return 'low';
       if (!hits(text, FEEL_WORDS.low)) return 'good';

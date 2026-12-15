@@ -124,28 +124,30 @@
     return namedSituation(text, topicId) || BY_TOPIC[topicId] || 'general';
   }
 
-  // Smart matching (worry-embed.js): how close the worry is to each situation's example worries,
-  // and the closest lines in each situation. A situation the worry names outright still wins.
-  // Otherwise the closest situation is used only when it is clearly ahead; when unsure, the rules
-  // below decide (and fall back to the general lines) exactly as before.
+  // Smart matching (worry-embed.js): a small classifier, trained on example worries, scores each
+  // situation (and 'general' for worries too vague to name one), plus the closest lines in each.
+  // A situation the worry names outright wins if the classifier also ranks it near the top.
+  // Otherwise the classifier's pick is used; when it is unsure, the rules below decide as before.
   // Within the situation, the same fit rules apply, and Mochi picks among the few closest lines.
-  const SMART = { minSituation: 0.3, margin: 0.02, pickFrom: 4, within: 0.08 };
+  const SMART = { margin: 0, trustNamed: 3, pickFrom: 4, within: 0.08 };
   // A wrong guess here hurts most ("I'm so sorry for your loss" to someone who got promoted), so
-  // smart matching needs a clearer lead for these. Good news only comes from worry.js saying so.
-  const SENSITIVE = { grief: { min: 0.4, margin: 0.05 }, job_loss: { min: 0.4, margin: 0.05 }, good_news: { min: 2, margin: 2 } };
+  // these need a clear lead. Good news is never guessed: worry.js decides that from the words.
+  const SENSITIVE = { grief: 0.15, job_loss: 0.15, good_news: Infinity };
   function smartSituation(ranked, opts) {
+    const list = ranked.situations || [];
     const named = namedSituation(opts.text, opts.topic);
-    if (named) return named;
-    const [first, second] = ranked.situations || [];
-    const need = SENSITIVE[first && first.s] || {};
-    if (!first || first.score < Math.max(SMART.minSituation, need.min || 0)) return null;
-    if (second && first.score - second.score < Math.max(SMART.margin, need.margin || 0)) return null;
+    if (named && (named === 'good_news' || list.slice(0, SMART.trustNamed).some((x) => x.s === named))) return named;
+    const [first, second] = list;
+    if (!first) return named;
+    const lead = second ? first.score - second.score : Infinity;
+    if (lead < Math.max(SMART.margin, SENSITIVE[first.s] || 0)) return named;
     return first.s;
   }
   function smartPick(ranked, data, opts, facts, hour) {
     if (!ranked || !Array.isArray(ranked.lines)) return null;
     const situation = smartSituation(ranked, opts);
     if (!situation) return null;
+    if (situation === 'general') return { situation, intensity: 'everyday', pool: GENERAL };
     const lines = data[situation] || {};
     const want = opts.heavy ? 'heavy' : null;
     const pool = [];

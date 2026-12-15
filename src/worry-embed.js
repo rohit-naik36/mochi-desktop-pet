@@ -84,17 +84,53 @@ function scoresFor(q, rows, dims, count) {
 }
 const round = (x) => Math.round(x * 1000) / 1000;
 
-// How close the worry is to each situation (the mean of its 3 closest example worries), best first,
-// and the closest bank lines in each situation, best first.
+// A small linear classifier over the example worries (ridge regression to +1/-1 per situation):
+// W = (X'X + lambda I)^-1 X'Y, solved with a Cholesky factorisation. Takes a few ms, so it is
+// worked out whenever the examples are loaded rather than shipped.
+const LAMBDA = 1;
+function trainClassifier(examples) {
+  const { rows, dims, lines } = examples;
+  const classes = [...new Set(lines.map((x) => x.s))];
+  const n = lines.length, c = classes.length;
+  const X = new Float64Array(n * dims);
+  for (let r = 0; r < n; r++) for (let d = 0; d < dims; d++) X[r * dims + d] = rows[r * dims + d] / 127;
+  const A = new Float64Array(dims * dims);
+  const B = new Float64Array(dims * c);
+  for (let r = 0; r < n; r++) {
+    const o = r * dims, k = classes.indexOf(lines[r].s);
+    for (let i = 0; i < dims; i++) {
+      const xi = X[o + i];
+      if (!xi) continue;
+      for (let j = 0; j <= i; j++) A[i * dims + j] += xi * X[o + j];
+      for (let y = 0; y < c; y++) B[i * c + y] += xi * (y === k ? 1 : -1);
+    }
+  }
+  for (let i = 0; i < dims; i++) { A[i * dims + i] += LAMBDA; for (let j = 0; j < i; j++) A[j * dims + i] = A[i * dims + j]; }
+  // Cholesky: A = L L'
+  for (let i = 0; i < dims; i++) for (let j = 0; j <= i; j++) {
+    let sum = A[i * dims + j];
+    for (let k = 0; k < j; k++) sum -= A[i * dims + k] * A[j * dims + k];
+    A[i * dims + j] = i === j ? Math.sqrt(sum) : sum / A[j * dims + j];
+  }
+  const W = new Float64Array(dims * c);
+  for (let y = 0; y < c; y++) {
+    const z = new Float64Array(dims);
+    for (let i = 0; i < dims; i++) { let sum = B[i * c + y]; for (let k = 0; k < i; k++) sum -= A[i * dims + k] * z[k]; z[i] = sum / A[i * dims + i]; }
+    for (let i = dims - 1; i >= 0; i--) { let sum = z[i]; for (let k = i + 1; k < dims; k++) sum -= A[k * dims + i] * W[k * c + y]; W[i * c + y] = sum / A[i * dims + i]; }
+  }
+  return { classes, W, dims };
+}
+
+// How strongly the worry belongs to each situation (the classifier's score), best first, and the
+// closest bank lines in each situation, best first.
 // { situations: [{ s, score }], lines: [{ s, l, i, score }] }
 function rank(query, bank, examples, perSituation = PER_SITUATION) {
   const q = toInt8(query);
-  const ex = scoresFor(q, examples.rows, examples.dims, examples.lines.length);
-  const bySit = {};
-  examples.lines.forEach((x, r) => (bySit[x.s] = bySit[x.s] || []).push(ex[r]));
-  const situations = Object.entries(bySit).map(([s, v]) => {
-    const top = v.sort((a, b) => b - a).slice(0, 3);
-    return { s, score: round(top.reduce((a, b) => a + b, 0) / top.length) };
+  const clf = examples.clf || (examples.clf = trainClassifier(examples));
+  const situations = clf.classes.map((s, y) => {
+    let sum = 0;
+    for (let d = 0; d < clf.dims; d++) sum += (q[d] / 127) * clf.W[d * clf.classes.length + y];
+    return { s, score: round(sum) };
   }).sort((a, b) => b.score - a.score);
   const sc = scoresFor(q, bank.rows, bank.dims, bank.lines.length);
   const groups = {};
@@ -195,4 +231,4 @@ function create(opts) {
   return { warm, match, unload, available, embed, build };
 }
 
-module.exports = { create, bankLines, exampleLines, bankHash, toInt8, rank, writeVectors, readVectors, SITS, PER_SITUATION };
+module.exports = { create, bankLines, exampleLines, bankHash, toInt8, rank, trainClassifier, writeVectors, readVectors, SITS, PER_SITUATION };
