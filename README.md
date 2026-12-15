@@ -169,7 +169,7 @@ Every version is tagged automatically (`v0.1.0`, `v0.2.0`, ...) by `.github/work
 ## Privacy and security
 
 - **Nothing leaves your computer.** Mochi makes no network requests: no accounts, analytics, ads or cloud. Your name, moods, worries (never saved), gratitude notes and points live in one file, `%APPDATA%\Mochi\pet-state.json`.
-- **Locked-down app.** Every window runs sandboxed, with context isolation on and Node.js off, under a strict Content Security Policy that loads only Mochi's own files. Windows can't open links or pop-ups, can't navigate away, and refuse camera and other permission requests. The microphone is allowed only for voice input (off by default), in one hidden recorder window, and only while you hold the talk button.
+- **Locked-down app.** Every window runs sandboxed, with context isolation on and Node.js off, under a strict Content Security Policy that loads only Mochi's own files. Windows can't open links or pop-ups, can't navigate away, and refuse camera, microphone and other permission requests.
 - **Up-to-date dependencies.** Electron 44.7.0, with `npm audit` reporting 0 known vulnerabilities at release.
 - **Open source.** Every line is in this repo, and each release is built by GitHub Actions from the tagged commit.
 - **SmartScreen and antivirus.** The installer isn't code-signed yet, so Windows shows "unknown publisher", and an occasional antivirus may flag unsigned installers. Signing (below) fixes both.

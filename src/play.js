@@ -537,7 +537,7 @@ function Worry() {
   // Push to talk (voice input on and engine present): hold the button, speak, release.
   // The words land in the box for editing; nothing is sent by itself.
   const mic = document.getElementById('worry-mic');
-  const micMsg = { 'no-mic': 'micMissing', denied: 'micBlocked', 'denied-mac': 'micBlockedMac', busy: 'micBusy', failed: 'voiceFailed' };
+  const micMsg = { 'no-mic': 'micMissing', denied: 'micBlocked', busy: 'micBusy', failed: 'voiceFailed' };
   const holdOff = () => { mic.classList.remove('holding'); window.play.voice.hold(false); };
   mic.onpointerdown = (e) => { e.preventDefault(); mic.classList.add('holding'); mic.setPointerCapture(e.pointerId); window.play.voice.hold(true); };
   mic.onpointerup = holdOff;
