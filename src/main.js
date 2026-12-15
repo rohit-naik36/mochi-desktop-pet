@@ -1,5 +1,5 @@
 // Mochi: a tiny desktop pet that keeps you company while you work.
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, powerMonitor, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, powerMonitor, dialog, systemPreferences } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const I18N = require('./i18n');
@@ -16,6 +16,7 @@ const VoicePerms = require('./voice/permissions');
 const VoiceHold = require('./voice/hold');
 const VoiceTranscript = require('./voice/transcript');
 const VoiceCharacters = require('./voice/characters');
+const VoiceMacMic = require('./voice/mac-mic');
 const Updater = require('./updater');
 const UpdaterRules = require('./updater-rules');
 const TourRules = require('./tour-rules');
@@ -222,7 +223,8 @@ let holdOn = false;
 let wantHold = false;
 const playSender = (e) => !!playWin && !playWin.isDestroyed() && e.sender === playWin.webContents;
 const voiceDir = () => path.join(app.getPath('userData'), 'voice');
-const voiceAvailable = () => process.platform === 'win32' && require('./voice').available(voiceDir());
+const voicePlatform = () => process.platform === 'win32' || process.platform === 'darwin';
+const voiceAvailable = () => voicePlatform() && require('./voice').available(voiceDir());
 function getVoice() {
   if (!voice) voice = require('./voice').createVoice({ packDir: voiceDir() });
   return voice;
@@ -268,6 +270,14 @@ ipcMain.on('voice-hold', async (e, on) => {
   wantHold = !!on;
   if (!on) return endHold();
   if (!voiceReady()) return toPlay('voice-error', 'failed');
+  // macOS shows its own "allow microphone" prompt the first time, and only then.
+  const mic = await VoiceMacMic.ensureMicAccess({
+    platform: process.platform,
+    getStatus: () => systemPreferences.getMediaAccessStatus('microphone'),
+    askForAccess: () => systemPreferences.askForMediaAccess('microphone'),
+  });
+  if (mic !== 'ok') { wantHold = false; return toPlay('voice-error', VoiceMacMic.blockedCode(process.platform)); }
+  if (!wantHold) return; // released while macOS was asking
   try { await ensureRecorder(); } catch { return toPlay('voice-error', 'failed'); }
   if (wantHold) hold.start(); // released while the window was loading: do nothing
 });
@@ -275,7 +285,7 @@ const recorderSender = (e) => !!recorderWin && !recorderWin.isDestroyed() && e.s
 ipcMain.on('rec-error', (e, code) => {
   if (!recorderSender(e)) return;
   endHold();
-  toPlay('voice-error', ['no-mic', 'denied', 'busy'].includes(code) ? code : 'failed');
+  toPlay('voice-error', code === 'denied' ? VoiceMacMic.blockedCode(process.platform) : ['no-mic', 'busy'].includes(code) ? code : 'failed');
 });
 ipcMain.on('rec-done', async (e, samples) => {
   if (!recorderSender(e)) return;
@@ -295,7 +305,7 @@ function setVoice(on) {
 }
 
 function voiceItem(M) {
-  if (process.platform !== 'win32') return null; // Windows only for now
+  if (!voicePlatform()) return null; // Windows and Mac
   const ok = voiceAvailable();
   return {
     label: M('voice') + (ok ? '' : ' (' + M('voiceSoon') + ')'),
