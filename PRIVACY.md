@@ -1,6 +1,6 @@
 # Mochi privacy policy
 
-_Last updated: 21 November 2026_
+_Last updated: 15 December 2026_
 
 Mochi is a desktop pet that keeps you company while you work. This policy explains what it stores and what it doesn't.
 
@@ -24,10 +24,12 @@ Worries you type into **Feed me a worry** are never saved. Mochi reads them on y
 
 **Smarter replies (beta)**, in the Mochi for Teams edition, uses a small open AI model (Qwen3.5) that is installed with Mochi. It writes replies on your computer, so your worries are never sent anywhere. You can turn it off in Settings.
 
+**Voice input (beta)** is off unless you turn it on in Mochi's menu. When it's on, Mochi uses the microphone only while you hold the talk button. Your voice is turned into text on your computer, then discarded. It is never saved or sent anywhere. The first time, Windows or macOS asks whether Mochi may use the microphone, and you can change that later in your system's privacy settings.
+
 ## What Mochi does not do
 
 - No accounts, analytics, tracking, advertising or cloud sync. Mochi makes no automatic internet connection, except the update check on the Mac version downloaded from our website (below) and, if your employer uses Mochi for Teams, the connections described under Mochi for Teams.
-- No access to your files, camera, microphone, location or contacts.
+- No access to your files, camera, location or contacts. The microphone is used only for **Voice input** (above), and only while you hold the talk button.
 - **Notice which app I'm in** is off unless you turn it on. When it's on, Mochi checks the name of the app in front about once a minute (for example "Excel"), so it can make a joke and suggest a break after a long stretch. It never reads window titles, websites or what's on your screen, and the app name is never saved or sent anywhere, including to an employer.
 - To know when you're away, Mochi asks Windows how many seconds it has been since the mouse or keyboard was last used. It never sees what you type or where you click.
 - So its eyes can follow your mouse pointer, Mochi checks where the pointer is on screen a few times a second. That position is used only for the eyes, never saved and never sent anywhere.
