@@ -50,8 +50,9 @@ The certificate and Apple credentials stay with the CEO and the existing signing
 
 Decided: on the first run of a direct-download Mac build, show a one-time notice with this exact wording:
 
-> Mochi checks GitHub once a day for a signed update. You can turn this off any time in Settings.
+> Mochi checks online once a day for a signed update. You can turn this off any time in Settings.
 
+- 15 Dec 2026: the CEO changed "checks GitHub" to "checks online" in this notice. The privacy policy still names GitHub as the place the check goes.
 - The notice links to the "Check for updates automatically" setting.
 - Shown once. A local flag (e.g. `autoUpdate.noticeShown`) is persisted when it is shown, and it is never shown again.
 - Direct-download Mac builds only. It is not shown on Mac App Store, Microsoft Store, Windows or Linux builds, where no check exists.
