@@ -1,6 +1,6 @@
 {
   "name": "mochi-desktop-pet",
-  "version": "0.12.0",
+  "version": "0.17.0",
   "description": "A tiny desktop pet that keeps you company and reminds you to drink water and stretch.",
   "main": "src/main.js",
   "scripts": {
@@ -12,6 +12,8 @@
     "dist:mas": "electron-builder --mac mas:universal --publish never",
     "demo": "node tools/run-demo.js",
     "dist:demo": "electron-builder --config demo/electron-builder.yml --win nsis --publish never",
+    "dist:demo:mac": "electron-builder --config demo/electron-builder.yml --mac --publish never",
+    "dist:pulse:mac": "electron-builder --config pulse/electron-builder.yml --mac --publish never",
     "test": "node --test test/*.test.js"
   },
   "author": "Rohit Naik",
@@ -99,6 +101,12 @@
     "dmg": {
       "title": "Mochi"
     },
+    "publish": {
+      "provider": "github",
+      "owner": "rohit-naik36",
+      "repo": "mochi-desktop-pet",
+      "releaseType": "release"
+    },
     "linux": {
       "icon": "build/icon.png"
     },
@@ -123,9 +131,12 @@
     ]
   },
   "dependencies": {
+    "electron-updater": "6.8.11",
     "node-llama-cpp": "3.22.2"
   },
   "overrides": {
-    "simple-git": "^4.0.1"
+    "cross-spawn": "^7.1.2",
+    "simple-git": "^4.0.1",
+    "tar": "^8.1.5"
   }
 }

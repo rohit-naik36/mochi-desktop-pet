@@ -325,6 +325,9 @@ let quietUntil = 0;
 let bigCallAt = 0;
 function hushed() { return onCall || quietUntil > Date.now(); }
 
+// Near the top of the screen the buddy is drawn on top and the bubble below.
+window.pet.onFlip((f) => document.body.classList.toggle('flip', !!f));
+
 window.pet.onQuiet((q) => {
   const was = onCall;
   onCall = !!q.call;

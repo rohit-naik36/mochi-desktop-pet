@@ -34,3 +34,5 @@ $('next').addEventListener('click', () => { at = at === steps.length - 1 ? 0 : a
 window.tour.onRestart(() => { at = 0; render(); });
 
 window.tour.steps().then((s) => { steps = s; render(); });
+// Mac only: where to find the tour again (Windows shows nothing here).
+window.tour.hint().then((h) => { if (h) { $('hint').textContent = h; $('hint').hidden = false; } });

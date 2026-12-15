@@ -67,7 +67,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - name: Guard (protected paths, size, sensitive changes)
         id: guard
         continue-on-error: true
@@ -82,6 +82,7 @@ jobs:
         uses: anthropics/claude-code-action@8a29bc6f0ae11a363721054b6739feba6adabe57 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          settings: '{"includeCoAuthoredBy": false, "attribution": {"commit": "", "pr": ""}}'
           github_token: ${{ github.token }}   # skip the Claude App OIDC exchange, which fails on pull_request_target
           allowed_bots: "claude"   # the dev cycle opens PRs as claude[bot]; fork PRs never reach this job
           prompt: |
@@ -161,7 +162,7 @@ jobs:
           path: trusted
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - name: Download the verdict
         continue-on-error: true   # a missing verdict is handled by the router: it blocks
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4

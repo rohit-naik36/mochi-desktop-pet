@@ -12,6 +12,16 @@ const Ai = require('./ai');
 const Apps = require('./apps');
 const Device = require('./device');
 const Idle = require('./idle');
+const VoicePerms = require('./voice/permissions');
+const VoiceHold = require('./voice/hold');
+const VoiceTranscript = require('./voice/transcript');
+const VoiceCharacters = require('./voice/characters');
+const Updater = require('./updater');
+const UpdaterRules = require('./updater-rules');
+const TourRules = require('./tour-rules');
+const Placement = require('./placement');
+const WindowOptions = require('./window-options');
+const MenuRules = require('./menu-rules');
 // The demo app only (see src/demo-flag.js): normal and Store builds leave
 // src/demo out of the package and never load it.
 const DEMO = require('./demo-flag').isDemo(require('../package.json'), app.isPackaged, process.env);
@@ -70,6 +80,9 @@ const defaults = {
   silent: { auto: true, until: 0 }, // quiet on calls; until = manual silent mode end (ms)
   apps: false, // notice which app is in front (name only) for playful lines; off by default
   ai: { on: true }, // Smarter replies: the small model that ships with Mochi
+  voice: { on: false }, // optional voice input (English, push to talk); off by default
+  tourDone: null, // first-run tour: null = not decided yet, false = to show, true = done or skipped
+  autoUpdate: { enabled: true, noticeShown: false, lastCheck: 0 }, // Mac direct-download updater (src/updater.js)
 };
 
 function loadState() {
@@ -77,6 +90,7 @@ function loadState() {
     state = { ...defaults, ...JSON.parse(fs.readFileSync(statePath(), 'utf8')) };
     state.nudges = { ...defaults.nudges, ...state.nudges };
     state.silent = { ...defaults.silent, ...state.silent };
+    state.autoUpdate = UpdaterRules.normalize(state.autoUpdate);
   } catch {
     state = { ...defaults };
   }
@@ -107,6 +121,7 @@ function createWindow() {
     skipTaskbar: true,
     hasShadow: false,
     focusable: true,
+    ...WindowOptions.overlayExtras(process.platform),
     // macOS swallows the first click on a window of an app that isn't active,
     // so right-click and pats would do nothing. Let that click through.
     acceptFirstMouse: true,
@@ -137,7 +152,7 @@ function openPlay(game) {
   if (!GAMES.includes(game)) game = undefined;
   if (game === 'worry' && aiOn()) Ai.warm(); // ready by the time they've typed
   if (playWin && !playWin.isDestroyed()) { playWin.focus(); return; }
-  const pb = win.getBounds();
+  const pb = winPos();
   const wa = screen.getDisplayMatching(pb).workArea;
   playWin = new BrowserWindow({
     x: wa.x,
@@ -152,6 +167,7 @@ function openPlay(game) {
     skipTaskbar: true,
     hasShadow: false,
     title: `Play with ${state.name}`,
+    ...WindowOptions.overlayExtras(process.platform),
     webPreferences: {
       preload: path.join(__dirname, 'play-preload.js'),
       contextIsolation: true,
@@ -172,6 +188,7 @@ function openPlay(game) {
   playWin.webContents.on('console-message', (_e, level, msg) => process.env.MOCHI_DEBUG && level >= 2 && console.log('play error:', msg));
   playWin.on('closed', () => {
     playWin = null;
+    dropRecorder();
     if (hidingUntil) return; // stays hidden until it's ready to come back
     win.showInactive();
     send('action', 'play-closed');
@@ -192,6 +209,100 @@ ipcMain.handle('ai-reply', (_e, req = {}) => {
   if (!aiOn() || Ai.status().state !== 'ready' || !Ai.allowed(req.r, req.text)) return null;
   return Ai.reply({ text: req.text, lang: req.lang, name: state.userName, pet: state.name, skin: state.skin });
 });
+
+// ---------- voice input (optional, English, on this PC only) ----------
+
+// The voice module and its process load only after the user turns voice input on.
+// Mochi listens; it does not speak. Audio stays in memory: never saved, never sent.
+// The speech engine is pluggable and not shipped yet (see src/voice/engine.js),
+// so the mic is offered only when the engine and its models are already on this PC.
+let voice = null;
+let recorderWin = null;
+let holdOn = false;
+let wantHold = false;
+const playSender = (e) => !!playWin && !playWin.isDestroyed() && e.sender === playWin.webContents;
+const voiceDir = () => path.join(app.getPath('userData'), 'voice');
+const voiceAvailable = () => process.platform === 'win32' && require('./voice').available(voiceDir());
+function getVoice() {
+  if (!voice) voice = require('./voice').createVoice({ packDir: voiceDir() });
+  return voice;
+}
+function dropVoice() { if (voice) { voice.shutdown(); voice = null; } }
+
+const voicePolicy = VoicePerms.createPolicy({
+  recorderId: () => (recorderWin && !recorderWin.isDestroyed() ? recorderWin.webContents.id : null),
+  holdActive: () => holdOn,
+});
+const voiceReady = () => !!state.voice.on && voiceAvailable();
+const toPlay = (channel, payload) => { if (playWin && !playWin.isDestroyed()) playWin.webContents.send(channel, payload); };
+const toRecorder = (channel) => { if (recorderWin && !recorderWin.isDestroyed()) recorderWin.webContents.send(channel); };
+
+// Push-to-talk. The hidden recorder window is created on the first hold and
+// may use the microphone only while a hold is active (permissions.js).
+const hold = VoiceHold.createHold({
+  onStart: () => { holdOn = true; Calls.setPaused(true); toRecorder('rec-start'); },
+  onStop: () => { holdOn = false; Calls.setPaused(false); toRecorder('rec-stop'); },
+});
+function endHold() { hold.stop(); }
+
+function ensureRecorder() {
+  if (recorderWin && !recorderWin.isDestroyed()) return Promise.resolve();
+  recorderWin = new BrowserWindow({
+    show: false, width: 200, height: 100, skipTaskbar: true,
+    webPreferences: { preload: path.join(__dirname, 'recorder-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  const w = recorderWin;
+  w.on('closed', () => { if (recorderWin === w) recorderWin = null; endHold(); });
+  w.webContents.on('render-process-gone', () => endHold());
+  return w.loadFile(path.join(__dirname, 'recorder.html'));
+}
+function dropRecorder() {
+  endHold();
+  if (recorderWin && !recorderWin.isDestroyed()) recorderWin.destroy();
+  recorderWin = null;
+}
+
+ipcMain.handle('voice-ready', (e) => playSender(e) && voiceReady());
+ipcMain.on('voice-hold', async (e, on) => {
+  if (!playSender(e)) return;
+  wantHold = !!on;
+  if (!on) return endHold();
+  if (!voiceReady()) return toPlay('voice-error', 'failed');
+  try { await ensureRecorder(); } catch { return toPlay('voice-error', 'failed'); }
+  if (wantHold) hold.start(); // released while the window was loading: do nothing
+});
+const recorderSender = (e) => !!recorderWin && !recorderWin.isDestroyed() && e.sender === recorderWin.webContents;
+ipcMain.on('rec-error', (e, code) => {
+  if (!recorderSender(e)) return;
+  endHold();
+  toPlay('voice-error', ['no-mic', 'denied', 'busy'].includes(code) ? code : 'failed');
+});
+ipcMain.on('rec-done', async (e, samples) => {
+  if (!recorderSender(e)) return;
+  // Under 0.3 s is a tap, not speech. Samples stay in memory and are dropped after this call.
+  if (!(samples instanceof Float32Array) || samples.length < 16000 * 0.3 || samples.length > 16000 * 31) return toPlay('voice-transcript', '');
+  try {
+    const text = await getVoice().getHost().transcribe(samples);
+    toPlay('voice-transcript', VoiceTranscript.fixTranscript(text, [], VoiceCharacters.heardFixes()));
+  } catch { toPlay('voice-error', 'failed'); }
+});
+
+function setVoice(on) {
+  state.voice.on = !!on;
+  if (!on) { dropRecorder(); dropVoice(); }
+  saveState();
+  refreshTrayMenu();
+}
+
+function voiceItem(M) {
+  if (process.platform !== 'win32') return null; // Windows only for now
+  const ok = voiceAvailable();
+  return {
+    label: M('voice') + (ok ? '' : ' (' + M('voiceSoon') + ')'),
+    type: 'checkbox', checked: ok && !!state.voice.on, enabled: ok,
+    click: (i) => setVoice(i.checked),
+  };
+}
 
 // ---------- notice which app I'm in (opt-in) ----------
 
@@ -238,6 +349,25 @@ function appsItem(M) {
         cancelId: 1,
       });
       setApps(response === 0);
+      refreshTrayMenu();
+    },
+  };
+}
+
+// Settings checkbox for the Mac updater. Hidden (not disabled) in every
+// build where the updater does not exist.
+function updaterCtx() {
+  return { app, platform: process.platform, mas: !!process.mas, demo: DEMO, getState: () => state, saveState };
+}
+function updateItem(M) {
+  if (!Updater.available(updaterCtx())) return null;
+  return {
+    label: M('autoUpdate'),
+    type: 'checkbox',
+    checked: UpdaterRules.normalize(state.autoUpdate).enabled,
+    click: (i) => {
+      state.autoUpdate = { ...UpdaterRules.normalize(state.autoUpdate), enabled: i.checked };
+      saveState();
       refreshTrayMenu();
     },
   };
@@ -658,7 +788,7 @@ ipcMain.on('play-done', (_e, x, y) => {
   if (!num(x, y)) { playWin.close(); return; }
   const wa = playWin._wa;
   placeAt(wa.x + x - PET_CX, wa.y + y - PET_CY);
-  state.x = win.getBounds().x; state.y = win.getBounds().y;
+  state.x = winPos().x; state.y = winPos().y;
   saveState();
   playWin.close();
 });
@@ -710,7 +840,7 @@ function buildMenu() {
       { label: M('quit'), click: () => app.quit() },
     ]);
   }
-  return Menu.buildFromTemplate([
+  const template = [
     { label: `${state.name}  ❤ ${Math.round(state.happiness)}  🍙 ${Math.round(100 - state.hunger)}  ⭐ ${state.stats.points}`, enabled: false },
     { label: M('worry'), ...tip('worry'), click: () => openPlay('worry') },
     { label: M('feed'), ...tip('feed'), click: () => send('action', 'feed') },
@@ -741,7 +871,7 @@ function buildMenu() {
     { label: M('board'), ...tip('board'), click: openBoard },
     { type: 'separator' },
     { label: M('settings'), submenu: [
-      ...[aiItem(M)].filter(Boolean),
+      ...[aiItem(M), updateItem(M), voiceItem(M)].filter(Boolean),
       ...(Apps.supported() ? [appsItem(M)] : []),
       { label: state.teams ? '🏢 ' + state.teams.name : M('teams'), ...tip('teams'), click: openTeams },
       { type: 'separator' },
@@ -809,7 +939,9 @@ function buildMenu() {
     { label: M('help'), click: showHelp },
     { label: M('bringBack'), click: () => { const wa = workArea(); placeAt(wa.x + wa.width - WIN_W - 40, wa.y + wa.height - WIN_H); } },
     { label: M('quit'), click: () => app.quit() },
-  ]);
+  ];
+  // Mac tooltips sit where submenus open; leaf items keep theirs. Windows unchanged.
+  return Menu.buildFromTemplate(IS_MAC ? MenuRules.stripSubmenuTips(template) : template);
 }
 
 // Plain list of what each menu item does, since Windows menus can't show tooltips.
@@ -862,11 +994,16 @@ ipcMain.on('mouse-over-pet', (_e, over) => {
 function placeAt(x, y) {
   if (gone()) return;
   const wa = screen.getDisplayNearestPoint({ x: x + WIN_W / 2, y: y + WIN_H / 2 }).workArea;
-  const nx = Math.min(Math.max(Math.round(x), wa.x - 40), wa.x + wa.width - WIN_W + 40);
-  const ny = Math.min(Math.max(Math.round(y), wa.y - 40), wa.y + wa.height - WIN_H);
-  win.setBounds({ x: nx, y: ny, width: WIN_W, height: WIN_H });
+  const p = Placement.place(x, y, wa, WIN_W, WIN_H);
+  if (p.flipped !== flipped) { flipped = p.flipped; win.webContents.send('flip', flipped); }
+  flipShift = p.shift;
+  win.setBounds({ x: p.x, y: p.y + p.shift, width: WIN_W, height: WIN_H });
 }
 
+// Near the top of the screen the window is drawn flipped and sits lower, so
+// everything else reads the position without that shift.
+let flipped = false, flipShift = 0;
+const winPos = () => { const b = win.getBounds(); return { ...b, y: b.y - flipShift }; };
 
 // Wandering sends absolute positions so slow sub-pixel drift isn't lost to rounding.
 const num = (...v) => v.every(Number.isFinite);
@@ -877,7 +1014,7 @@ let glideTimer = null;
 function glide(tx, ty, ms = 1100) {
   clearInterval(glideTimer);
   if (gone()) return;
-  const { x: sx, y: sy } = win.getBounds();
+  const { x: sx, y: sy } = winPos();
   const t0 = Date.now();
   glideTimer = setInterval(() => {
     if (gone()) { clearInterval(glideTimer); return; }
@@ -891,7 +1028,7 @@ function glide(tx, ty, ms = 1100) {
 let upsetHome = null;
 ipcMain.on('glide-center', () => {
   if (playWin || gone()) return;
-  const b = win.getBounds();
+  const b = winPos();
   upsetHome = upsetHome || { x: b.x, y: b.y };
   const wa = screen.getDisplayMatching(b).workArea;
   win.setAlwaysOnTop(true, 'screen-saver');
@@ -907,7 +1044,7 @@ ipcMain.on('focus-pet', () => { if (!gone()) win.focus(); });
 
 ipcMain.on('move-by', (_e, dx, dy) => {
   if (!num(dx, dy) || gone()) return;
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   placeAt(x + dx, y + dy);
 });
 
@@ -916,7 +1053,7 @@ let dragOffset = null;
 ipcMain.on('drag-start', () => {
   if (gone()) return;
   const c = screen.getCursorScreenPoint();
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   dragOffset = { x: c.x - x, y: c.y - y };
 });
 ipcMain.on('drag-move', () => {
@@ -950,13 +1087,13 @@ ipcMain.on('context-menu', () => {
 ipcMain.handle('get-cursor', () => {
   if (!win || win.isDestroyed() || !win.isVisible()) return null;
   const p = screen.getCursorScreenPoint();
-  const b = win.getBounds();
+  const b = winPos();
   return { dx: p.x - (b.x + b.width / 2), dy: p.y - (b.y + b.height - 60) };
 });
 
 ipcMain.handle('get-bounds', () => {
   if (gone()) return null;
-  const bounds = win.getBounds();
+  const bounds = winPos();
   const wa = screen.getDisplayMatching(bounds).workArea;
   return { win: bounds, workArea: wa };
 });
@@ -964,9 +1101,9 @@ ipcMain.handle('get-bounds', () => {
 // After a drag the pet stays exactly where it was dropped (pulled back on screen if needed).
 ipcMain.on('drag-done', () => {
   if (gone()) return;
-  const { x, y } = win.getBounds();
+  const { x, y } = winPos();
   placeAt(x, y);
-  if (process.env.MOCHI_DEBUG) console.log('dropped at', JSON.stringify(win.getBounds()));
+  if (process.env.MOCHI_DEBUG) console.log('dropped at', JSON.stringify(winPos()));
 });
 
 // The pet page may change only its own fields; company, insights and
@@ -977,10 +1114,11 @@ ipcMain.on('save-state', (_e, partial) => {
   if (partial && typeof partial === 'object') {
     for (const k of PET_KEYS) if (k in partial) state[k] = partial[k];
   }
-  if (!upsetHome && !gone()) ({ x: state.x, y: state.y } = win.getBounds()); // not the temporary centre spot
+  if (!upsetHome && !gone()) ({ x: state.x, y: state.y } = winPos()); // not the temporary centre spot
   saveState();
   refreshTrayMenu();
   if (boardWin && !boardWin.isDestroyed()) boardWin.webContents.send('state', state);
+  if (partial && ('userName' in partial || 'petGender' in partial)) setTimeout(maybeStartTour, 2500).unref();
 });
 
 // Security: every window shows only Mochi's own local pages. No links open,
@@ -988,7 +1126,9 @@ ipcMain.on('save-state', (_e, partial) => {
 app.on('web-contents-created', (_e, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', (e) => e.preventDefault());
-  contents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  // Denied for every window, except the hidden recorder during a push-to-talk hold.
+  contents.session.setPermissionRequestHandler((wc, perm, cb, details) => cb(voicePolicy.request(wc && wc.id, perm, details)));
+  contents.session.setPermissionCheckHandler((wc, perm, _origin, details) => voicePolicy.check(wc && wc.id, perm, details));
 });
 
 // Opened straight from the downloaded disk image, Mochi isn't installed and
@@ -1008,6 +1148,28 @@ function offerMoveToApplications() {
   try { app.moveToApplicationsFolder(); } catch (e) { console.error('move to Applications failed', e); }
 }
 
+// ---------- first-run tour (normal builds; the demo app has its own) ----------
+let tourWin = null;
+let noticeOpen = false; // the one-time Mac update notice is on screen
+function maybeStartTour() {
+  if (state.tourDone !== true && state.tourDone !== false) { state.tourDone = TourRules.initialTourState(state); saveState(); }
+  if (gone() || !TourRules.shouldStartTour({ demo: DEMO, tourDone: state.tourDone, userName: state.userName, petGender: state.petGender, noticeOpen, tourOpen: !!tourWin })) return;
+  const wa = workArea();
+  tourWin = new BrowserWindow({
+    width: 380, height: 300, x: wa.x + 24, y: wa.y + 24,
+    title: 'Mochi tour', resizable: false, maximizable: false, minimizable: false, autoHideMenuBar: true,
+    backgroundColor: '#17171f', icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'tour', 'tour-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  tourWin.setMenu(null);
+  tourWin.setAlwaysOnTop(true, 'floating');
+  tourWin.loadFile(path.join(__dirname, 'tour', 'tour.html'));
+  // Closing the window any way (Done, Skip, the close button) means it is not shown again.
+  tourWin.on('closed', () => { tourWin = null; state.tourDone = true; saveState(); });
+}
+ipcMain.handle('tour-steps', (e) => (tourWin && e.sender === tourWin.webContents ? TourRules.stepsFor(process.platform) : []));
+ipcMain.on('tour-done', (e) => { if (tourWin && e.sender === tourWin.webContents) tourWin.close(); });
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -1020,18 +1182,26 @@ if (!gotLock) {
     if (IS_MAC) app.dock?.hide();
     loadState();
     state.ai = { ...defaults.ai, ...state.ai };
+    state.voice = { on: !!(state.voice && state.voice.on) };
     Ai.init(state.ai, aiChanged);
     if (state.apps && Apps.supported()) Apps.start(onApp);
     autoJoin();
     offerMoveToApplications();
     createWindow();
     buildTray();
+    Updater.start({ ...updaterCtx(), showNotice: (done) => {
+      noticeOpen = true;
+      const M = (key) => I18N.t(state.lang, 'menu.' + key);
+      dialog.showMessageBox({ type: 'info', title: 'Mochi', message: M('autoUpdateNotice'), buttons: [M('autoUpdateOk'), M('autoUpdateOff')], defaultId: 0, cancelId: 0 })
+        .then((r) => { noticeOpen = false; done(r.response === 1); refreshTrayMenu(); maybeStartTour(); }, () => { noticeOpen = false; done(false); });
+    } });
+    maybeStartTour(); // normally waits for the name question; also covers a restart mid-way
     if (Demo) Demo.init({
-      app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle,
+      app, BrowserWindow, screen, ipcMain, Company, Insights, Calls, Idle, platform: process.platform,
       getState: () => state, statePath, send, saveState, refreshTrayMenu, teamsChanged,
       openTeams, openPlay, joinCompany, checkCall, teamsOn, warmAi: () => { if (aiOn()) Ai.warm(); },
     });
-    const keepOnScreen = () => { const { x, y } = win.getBounds(); placeAt(x, y); };
+    const keepOnScreen = () => { const { x, y } = winPos(); placeAt(x, y); };
     screen.on('display-metrics-changed', keepOnScreen);
     screen.on('display-removed', keepOnScreen);
     keepOnScreen(); // also rescues a pet saved somewhere off screen
@@ -1051,6 +1221,6 @@ if (!gotLock) {
     powerMonitor.on('resume', reportActivity);
     powerMonitor.on('unlock-screen', reportActivity);
   });
-  app.on('before-quit', () => { Apps.stop(); saveState(); });
+  app.on('before-quit', () => { Apps.stop(); dropRecorder(); dropVoice(); saveState(); });
   app.on('window-all-closed', () => app.quit());
 }
