@@ -1146,7 +1146,7 @@
   // Mac updater (English only for now; other languages fall back to English).
   merge(STRINGS.en, { menu: {
     autoUpdate: 'Check for updates automatically',
-    autoUpdateNotice: 'Mochi checks GitHub once a day for a signed update. You can turn this off any time in Settings.',
+    autoUpdateNotice: 'Mochi checks online once a day for a signed update. You can turn this off any time in Settings.',
     autoUpdateOk: 'OK',
     autoUpdateOff: 'Turn off',
   } });

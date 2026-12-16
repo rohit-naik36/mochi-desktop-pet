@@ -36,7 +36,7 @@ Record the exact versions, build numbers and macOS version in the results table.
 ### T1. First run: notice first, no check before it
 
 1. Delete `~/Library/Application Support/Mochi/`. Start the network monitor. Launch N.
-2. Expected: the one-time notice appears with the ADR wording ("Mochi checks GitHub once a day for a signed update. You can turn this off any time in Settings."). While it is on screen, no request to GitHub is made.
+2. Expected: the one-time notice appears with the ADR wording ("Mochi checks online once a day for a signed update. You can turn this off any time in Settings."). While it is on screen, no request to GitHub is made.
 3. Dismiss it with "Keep on". Expected: a check is then made (see T7 for what it may contain).
 4. Quit and relaunch. Expected: the notice does not appear again, and no second check is made (under 24 hours).
 
