@@ -2,6 +2,8 @@
 
 One file per release, so the copy for a version lives in one place.
 
+The next four weeks of posts are planned in `CALENDAR.md`.
+
 ## How to use it
 
 1. Copy `TEMPLATE.md` to `growth/launch-kit/vX.Y.Z.md`, using the real version (for example `v1.2.0.md`).
