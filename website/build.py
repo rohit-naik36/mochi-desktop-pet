@@ -168,7 +168,7 @@ f'''
     <h1>Soft, squishy and always on your side</h1>
     <p class="lede">Mochi lives at the bottom of your screen. It nudges you to drink water, stretch and rest your eyes, keeps you company through long days and night shifts, and listens when work gets heavy.</p>
     <div class="cta-row">{store_btn()}<a class="btn btn-ghost" href="teams.html">Mochi for teams</a></div>
-    <p class="hero-note">Free for Windows 10 and 11, and <a href="download.html">for Mac</a>. No account, no ads, and nothing you share leaves your computer.</p>
+    <p class="hero-note">Free for Windows 10 and 11, and <a href="download.html">for Mac</a>. No account, no ads, and nothing you share with Mochi is sent anywhere.</p>
   </div>
   <div data-hero>
     <div class="screen" role="img" aria-label="Mochi floating above the taskbar on a Windows desktop, saying a reminder in a speech bubble">
@@ -253,12 +253,12 @@ f'''
   <div class="stack">
     <p class="eyebrow">Private by design</p>
     <h2>Your buddy never phones home</h2>
-    <p class="lede">Nothing you share with Mochi ever leaves your computer. No account, no analytics, no ads and no cloud. The only request it makes is a daily update check on the Mac version from our website, which you can turn off. Your name, moods and gratitude notes live in one file on your own computer, and worries are never saved at all.</p>
+    <p class="lede">Nothing you share with the personal app leaves your computer. No account, no analytics, no ads and no cloud. The only request the personal app makes is a daily update check on the Mac version, which asks GitHub whether a newer release exists and which you can turn off. The connections the Teams edition makes are described in the <a href="privacy.html">privacy policy</a>. Your name, moods and gratitude notes live in one file on your own computer, and worries are never saved at all.</p>
     <p><a href="privacy.html">Read the privacy policy →</a></p>
   </div>
   <div class="panel stack">
     <h3>Get Mochi</h3>
-    <p class="muted">Free on the Microsoft Store for Windows 10 and Windows 11, and free for Mac from our website.</p>
+    <p class="muted">Free on the Microsoft Store for Windows 10 and Windows 11, and free for Mac as a direct download from GitHub.</p>
     <div class="cta-row">{store_btn()}<a class="btn btn-ghost" href="download.html">Get it for Mac</a></div>
   </div>
 </div></section>
@@ -364,7 +364,7 @@ pages['pricing.html'] = page('pricing.html', 'Pricing', 'Mochi is free for indiv
       <details><summary>Can we try it first?</summary><div><p>Yes. We start with a pilot for one team so you can see how people use it before rolling it out.</p></div></details>
     </div></section>''', current='pricing.html')
 
-pages['download.html'] = page('download.html', 'Download Mochi', 'Download Mochi free for Windows 10 and 11 from the Microsoft Store, or for Mac from our website.',
+pages['download.html'] = page('download.html', 'Download Mochi', 'Download Mochi free for Windows 10 and 11 from the Microsoft Store, or for Mac as a direct download.',
     hero('Download', 'Get your buddy', 'Mochi is free for Windows and Mac. It installs in a few seconds and updates itself.', f'<div class="cta-row">{store_btn()}<a class="btn btn-ghost" href="{MAC_DMG}" rel="noopener">Download for Mac</a></div>') +
     f'''<section style="padding-top:24px"><div class="wrap grid-3">
       <div class="panel stack"><h3>System requirements</h3><dl class="kv"><dt>Windows</dt><dd>Windows 10 or 11, 64-bit</dd><dt>Mac</dt><dd>macOS 13 Ventura or later, Apple silicon or Intel</dd><dt>Space</dt><dd>About 400 MB</dd><dt>Internet</dt><dd>Only to install. Mochi runs offline, apart from a daily update check on Mac that you can turn off.</dd></dl></div>
@@ -414,14 +414,14 @@ pages['about.html'] = page('about.html', 'About', f'Mochi is made by {STUDIO} in
 
 faqs = [
     ('The app', [
-        ('Is Mochi free?', 'Yes. The personal app is free on the Microsoft Store for Windows and from our website for Mac, with no ads and no account.'),
+        ('Is Mochi free?', 'Yes. The personal app is free on the Microsoft Store for Windows and as a direct download for Mac, with no ads and no account.'),
         ('Which computers does it run on?', 'Windows 10 and Windows 11, 64-bit, and Macs with macOS 13 Ventura or later, on Apple silicon or Intel. <a href="download.html">Download it here.</a> A phone version is not available yet.'),
         ('Will Mochi get in the way of my work?', 'It sits at the bottom of your screen and you can drag it anywhere. Turn off wandering, turn off any reminder, or start a focus session and it stays quiet until your break.'),
         ('How do I change buddies, language or my name?', 'Right-click your buddy, or the tray icon, and use the menu.'),
         ('How do I uninstall it?', 'On Windows, open Settings, go to Apps, find Mochi and choose Uninstall. On a Mac, quit Mochi from its menu bar icon and drag it from Applications to the Bin.'),
     ]),
     ('Privacy and safety', [
-        ('Does Mochi send my data anywhere?', 'No. Everything Mochi remembers stays in one file on your computer, and worries are never saved. The only network request is a daily update check on the Mac version from our website, which you can turn off in Settings. <a href="privacy.html">Read the privacy policy.</a>'),
+        ('Does Mochi send my data anywhere?', 'No. Everything Mochi remembers stays in one file on your computer, and worries are never saved. The only request the personal app makes is a daily update check on the Mac version, which asks GitHub whether a newer release exists and can be turned off in Settings. The connections the Teams edition makes are described in the privacy policy. <a href="privacy.html">Read the privacy policy.</a>'),
         ('Is Mochi a therapist?', 'No. Mochi is a friendly companion. When someone is struggling it shares free helplines like Tele-MANAS 14416. <a href="safety.html">Read more about safety.</a>'),
         ('Can my employer see what I type into Mochi?', 'No. Even with Mochi for teams, worries, moods and gratitude notes stay on your laptop. Companies only see anonymous team totals.'),
     ]),
