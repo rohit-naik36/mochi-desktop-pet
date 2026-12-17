@@ -321,9 +321,12 @@ function voiceItem(M) {
 // in focus time or while hiding. Only the kind of app is kept, in memory.
 const APP_LONG_MIN = { quiet: 150, normal: 90, chatty: 60 };
 let appKind = null, appSince = 0, appLastLine = 0;
+const slip = { since: 0, last: 0 };
 
-function onApp(kind) {
+function onApp(kind, distraction) {
   const now = Date.now();
+  // In focus time, a game or video app in front is a sneaky slip: Mochi calls it out.
+  if (Apps.focusSlip(slip, distraction, now, state.focusUntil) && !quietNow() && !hidingUntil) send('action', 'sneaky-focus');
   if (powerMonitor.getSystemIdleTime() >= 5 * 60 || kind !== appKind) { appKind = kind; appSince = now; return; }
   if (!kind) return;
   const need = (APP_LONG_MIN[state.chatty] || 90) * MIN_MS;
@@ -433,12 +436,13 @@ ipcMain.on('track', (_e, event, n = 1) => {
 // ---------- breaks, calls and silent mode ----------
 
 // "Done" is only a click. After it, see whether the keyboard and mouse really
-// go quiet for a moment within a few minutes. Only yes or no is kept.
+// go quiet for a moment within a few minutes. If they never do, the buddy
+// calls it out playfully, for everyone. Only yes or no is kept, for Teams.
 const AWAY_SEC = { eyes: 20, water: 45, stretch: 60 };
 let lastSneaky = 0;
 function checkAway(key) {
   const need = AWAY_SEC[key];
-  if (!need || !teamsOn()) return;
+  if (!need) return;
   const started = Date.now();
   const timer = setInterval(() => {
     const idle = Idle.get();

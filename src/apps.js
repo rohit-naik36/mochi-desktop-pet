@@ -21,6 +21,34 @@ function kindOf(name) {
   return null;
 }
 
+// Apps that are almost never the task: games, video and fun chat. Used only
+// during a focus session, to catch a sneaky slip with a playful line.
+const DISTRACTIONS = {
+  game: /^(steam|steamwebhelper|epicgameslauncher|epic games launcher|battle\.net|riotclientservices|riot client|leagueclient|league of legends|valorant|robloxplayerbeta|roblox|minecraft|minecraftlauncher|fortniteclient-win64-shipping|genshinimpact|xboxapp|xbox)$/i,
+  video: /^(vlc|netflix|tv|primevideo|prime video|disney\+|hotstar|iina|plex)$/i,
+  social: /^(discord|telegram|instagram|messenger|tiktok)$/i,
+};
+
+function distractionOf(name) {
+  const n = String(name || '').trim();
+  for (const [k, re] of Object.entries(DISTRACTIONS)) if (re.test(n)) return k;
+  return null;
+}
+
+// Focus slip: a distraction in front on two readings in a row (about a
+// minute apart) during a focus session. At most one catch every 15 minutes.
+// `s` holds { since, last } between calls, in memory only.
+const SLIP_AFTER_MS = 50 * 1000;
+const SLIP_GAP_MS = 15 * 60 * 1000;
+function focusSlip(s, distraction, now, focusUntil) {
+  if (!(focusUntil > now) || !distraction) { s.since = 0; return false; }
+  if (!s.since) { s.since = now; return false; }
+  if (now - s.since < SLIP_AFTER_MS || now - (s.last || 0) < SLIP_GAP_MS) return false;
+  s.last = now;
+  s.since = now;
+  return true;
+}
+
 const WIN_SCRIPT = `
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -53,7 +81,7 @@ async function macFront() {
 
 const supported = () => process.platform === 'win32' || process.platform === 'darwin';
 
-// Calls onApp(kind) about once a minute; kind is null for any other app.
+// Calls onApp(kind, distraction) about once a minute; each is null for any other app.
 function start(onApp) {
   stop();
   if (process.platform === 'win32') {
@@ -63,12 +91,12 @@ function start(onApp) {
       buf += d;
       const lines = buf.split(/\r?\n/);
       buf = lines.pop();
-      for (const l of lines) onApp(kindOf(l));
+      for (const l of lines) onApp(kindOf(l), distractionOf(l));
     });
     child.on('error', () => { child = null; });
     child.on('exit', () => { child = null; });
   } else if (process.platform === 'darwin') {
-    const tick = async () => onApp(kindOf(await macFront()));
+    const tick = async () => { const n = await macFront(); onApp(kindOf(n), distractionOf(n)); };
     tick();
     macTimer = setInterval(tick, 60_000);
   }
@@ -80,4 +108,4 @@ function stop() {
   macTimer = null;
 }
 
-module.exports = { start, stop, kindOf, supported, WIN_SCRIPT };
+module.exports = { start, stop, kindOf, distractionOf, focusSlip, supported, WIN_SCRIPT };
