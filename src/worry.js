@@ -599,7 +599,7 @@
   // The buddy's written reply from the response bank (worry-bank.js), for English worries only.
   function fromBank(lang, skin, text, topic, heavy, name) {
     if (lang !== 'en' || !skin || !root.WorryBank) return null;
-    try { return root.WorryBank.reply({ skin, text, topic, heavy, name }); } catch { return null; }
+    try { return root.WorryBank.reply({ skin, text, topic, heavy, name, hour: new Date().getHours() }); } catch { return null; }
   }
 
   function respond(text, name, prefLang = 'en', gender = null, skin = null) {
