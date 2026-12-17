@@ -10,6 +10,7 @@
 <body>
 <section id="signin" class="signin" hidden>
   <form id="signin-form" class="signin-card">
+    <img class="signin-mark" src="icon.png" alt="" width="44" height="44">
     <h1>Mochi Pulse</h1>
     <p>Team wellbeing totals for your company. Enter the Pulse key Little Smoke Studio gave you.</p>
     <label for="key">Pulse key</label>
@@ -20,63 +21,114 @@
     <button type="button" id="sample" class="link">Or look around with sample data</button>
   </form>
 </section>
-<div class="wrap" id="app" hidden>
-<div class="mp">
-  <header class="mp-head" id="top">
-    <div class="mp-top">
-      <h1>Mochi Pulse</h1>
-      <label class="mp-pick">Showing
-        <select id="scope" aria-label="Team"></select>
-      </label>
+<div class="shell" id="app" hidden>
+<aside class="side mp-nav" aria-label="Pulse">
+  <div class="brand"><img src="icon.png" alt="" width="30" height="30"><span>Mochi Pulse</span></div>
+  <label class="mp-pick"><span>Showing</span>
+    <select id="scope" aria-label="Team"></select>
+  </label>
+  <nav class="mp-links" aria-label="Sections">
+    <a href="#top">Overview</a>
+    <a href="#issues">Flagged <b class="count" data-source="issue_count" data-field="needs_action"></b></a>
+    <a href="#emotions">Feelings</a>
+    <a href="#engagement">Usage</a>
+    <a href="#teams">By team</a>
+    <a href="#checkins">Weekly question</a>
+    <a href="#campaigns">Campaigns</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+  <div class="mp-actions" aria-label="Reports">
+    <span class="side-h">Reports for leadership</span>
+    <button type="button" class="mp-btn" id="r-pilot">Pilot report <small>PDF</small></button>
+    <button type="button" class="mp-btn" id="r-quarter">Quarterly review <small>PDF</small></button>
+    <button type="button" class="mp-btn" id="r-brsr">BRSR figures <small>CSV</small></button>
+    <span class="mp-note" id="r-msg" role="status"></span>
+  </div>
+  <div class="side-foot">
+    <span class="mp-chip sample">Sample data for a demo</span>
+    <span class="mp-chip" id="seats" hidden></span>
+    <span class="mp-chip">Groups of 8 or more only</span>
+    <button type="button" id="signout" class="link">Sign out</button>
+  </div>
+</aside>
+<main class="mp">
+  <header class="mp-head hero" id="top">
+    <div class="hero-copy">
+      <h1 id="company-line">Mochi Pulse</h1>
+      <span class="hero-scope" id="hero-scope" hidden></span>
+      <p class="hero-dates" id="pilot-dates"></p>
+      <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points on the 1 to 5 scale against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
+      <a class="hero-help" href="#guide">What do these numbers mean?</a>
     </div>
-    <div class="mp-meta">
-      <span id="company-line">—</span>
-      <span class="mp-chip sample">Sample data for a demo</span>
-      <span class="mp-chip" id="seats" hidden></span>
-      <button type="button" id="signout" class="mp-chip link">Sign out</button>
-      <span class="mp-chip">Groups of 8 or more only</span>
-    </div>
-    <div class="mp-actions" aria-label="Reports">
-      <button type="button" class="mp-btn" id="r-pilot">Pilot report (PDF)</button>
-      <button type="button" class="mp-btn" id="r-quarter">Quarterly review (PDF)</button>
-      <button type="button" class="mp-btn" id="r-brsr">BRSR figures (CSV)</button>
-      <span class="mp-note" id="r-msg" role="status"></span>
-    </div>
-    <p class="mp-take" id="take">Over the last 4 weeks, average mood moved by <b data-source="summary" data-field="mood_change" class="dash-skeleton">—</b> points against the first month, and <b data-source="summary" data-field="late_last4" class="dash-skeleton">—</b> of active people were still using their laptop after bedtime. Mochi flagged <b data-source="issue_count" data-field="needs_action" class="dash-skeleton">—</b> issues for the wellness team below.</p>
+    <figure class="hero-chart">
+      <figcaption>Average mood each week, 1 to 5</figcaption>
+      <div class="mp-plot" id="c-pulse" data-source="weekly"></div>
+      <p class="hero-key" id="pulse-key"></p>
+    </figure>
   </header>
 
   <section class="mp-tiles" aria-label="Headline figures">
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Active people, latest week</span>
       <span class="v dash-skeleton" data-source="weekly" data-field="active" data-row="11" data-fetchpriority="high">—</span>
-      <span class="d flat">of <span data-source="weekly" data-field="enrolled" data-row="11">—</span> enrolled</span>
+      <span class="d flat" id="d-active">of <span data-source="weekly" data-field="enrolled" data-row="11">—</span> enrolled</span>
+      <svg class="mp-spark" data-spark="active" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Average mood (1 to 5), last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="mood_last4">—</span>
       <span class="d" id="d-mood"><span data-source="summary" data-field="mood_change">—</span> vs first 4 weeks</span>
+      <span class="p" id="mood-plain"></span>
+      <svg class="mp-spark" data-spark="mood" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Breaks with real time away</span>
       <span class="v dash-skeleton" data-source="summary" data-field="away_last4">—</span>
       <span class="d" id="d-breaks"><span data-source="summary" data-field="away_change_pts">—</span> pts vs first 4 weeks · <span data-source="summary" data-field="breaks_last4">—</span> clicked Done</span>
+      <svg class="mp-spark" data-spark="away" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Active after bedtime (11 pm)</span>
       <span class="v dash-skeleton" data-source="summary" data-field="late_last4">—</span>
       <span class="d" id="d-late"><span data-source="summary" data-field="late_change_pts">—</span> pts vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="late" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Worry chats, last 4 weeks</span>
       <span class="v dash-skeleton" data-source="summary" data-field="worry_last4">—</span>
       <span class="d" id="d-worry"><span data-source="summary" data-field="worry_change">—</span> vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="worry" aria-hidden="true"></svg>
     </div>
-    <div class="mp-card mp-tile">
+    <div class="mp-tile">
       <span class="k">Hours on calls per person, weekly</span>
       <span class="v dash-skeleton" data-source="summary" data-field="calls_last4">—</span>
       <span class="d" id="d-calls"><span data-source="summary" data-field="calls_change">—</span> vs first 4 weeks</span>
+      <svg class="mp-spark" data-spark="calls" aria-hidden="true"></svg>
     </div>
   </section>
+
+  <details class="mp-guide" id="guide">
+    <summary>How to read these numbers</summary>
+    <div class="guide-body">
+      <div class="guide-scale" aria-label="The mood scale">
+        <span><b>1</b>Very low</span><span><b>2</b>Low</span><span><b>3</b>Okay</span><span><b>4</b>Good</span><span><b>5</b>Great</span>
+      </div>
+      <dl>
+        <dt>Average mood</dt>
+        <dd>People pick one of five faces when they check in. Each face has a score from 1 (very low) to 5 (great). Average mood is the mean of every check-in in the group, so 3.58 sits between Okay and Good.</dd>
+        <dt>Mood change, such as +0.27 or −0.10</dt>
+        <dd>The last 4 weeks' average minus the first 4 weeks'. A change of 0.10 is the same as 1 in 10 check-ins moving one face, for example from Okay to Good. So +0.27 is like about 3 in 10 moving up a face. Moves smaller than 0.05 are normal week-to-week wobble and show in grey. A fall of 0.30 or more is flagged.</dd>
+        <dt>Points (pts)</dt>
+        <dd>The gap between two percentages. If 9% of people were online after bedtime and now 14% are, that is +5 pts.</dd>
+        <dt>Percent change, such as +17%</dt>
+        <dd>How much a count grew compared with the first 4 weeks. 12.6 hours of calls against 10.8 hours is +17%.</dd>
+        <dt>Colours</dt>
+        <dd>Green means better for wellbeing, red means worse, and grey means about the same. More worry chats shows in red, but it can also mean more people trust Mochi with their worries.</dd>
+        <dt>Rounding and hidden groups</dt>
+        <dd>Team counts are rounded to the nearest 5, and any group with fewer than 8 people is left out, so no one can be picked out.</dd>
+      </dl>
+    </div>
+  </details>
 
   <section class="mp-sec" id="issues">
     <header>
@@ -84,6 +136,7 @@
       <p class="mp-note">Mochi checks every group of 8 or more people against simple rules (late nights with falling mood, skipped breaks, a worry theme on the rise) and suggests an initiative for each. Last 4 weeks against the first 4.</p>
     </header>
     <div class="mp-issues dash-skeleton" id="issue-list" data-source="issues" style="min-height:180px"></div>
+    <div id="good-list"></div>
   </section>
 
   <section class="mp-sec" id="emotions">
@@ -91,10 +144,10 @@
       <h2>How people are feeling</h2>
       <p class="mp-note">From optional mood check-ins and the topic of worry chats. Mochi counts the category on each laptop; what anyone typed never leaves it.</p>
     </header>
-    <div class="mp-grid">
+    <div class="mp-grid two">
       <div class="mp-card mp-wide">
         <h3>Mood check-ins by week</h3>
-        <p class="mp-note">Share of check-ins at each mood. Hover a week to see its mix.</p>
+        <p class="mp-note">Share of check-ins at each face, from Very low (1) to Great (5). Hover a week to see its mix.</p>
         <div class="mp-legend" id="mood-legend"></div>
         <div class="mp-plot dash-skeleton" id="c-mood" data-source="emotions"></div>
       </div>
@@ -106,7 +159,7 @@
       </div>
       <div class="mp-card">
         <h3>Active after bedtime</h3>
-        <p class="mp-note">Share of active people using their laptop after 11 pm on a work night.</p>
+        <p class="mp-note">Share of active people using their laptop after 11 pm on a work night. The dashed line is the 20% alert line.</p>
         <div class="mp-plot dash-skeleton" id="c-late" data-source="habits"></div>
       </div>
     </div>
@@ -117,7 +170,7 @@
       <h2>Usage and engagement</h2>
       <p class="mp-note">Counts of what people do with Mochi, added up across the company. Team totals are rounded to the nearest 5.</p>
     </header>
-    <div class="mp-grid">
+    <div class="mp-grid two">
       <div class="mp-card">
         <h3>Active people each week</h3>
         <p class="mp-note">People who opened Mochi or answered a reminder that week.</p>
@@ -144,7 +197,7 @@
   <section class="mp-sec" id="teams">
     <header>
       <h2>By team</h2>
-      <p class="mp-note">Last 4 weeks. Red marks a value past the alert line: mood down 0.3 or more, 20% or more after bedtime, or half of breaks skipped.</p>
+      <p class="mp-note">Last 4 weeks. Red marks a value past the alert line: mood down 0.3 or more, 20% or more after bedtime, or half of breaks skipped. Click a heading to sort, or a team to see its numbers.</p>
     </header>
     <div class="mp-card">
       <div class="mp-tablebox">
@@ -153,8 +206,8 @@
             <th data-field="team">Team</th>
             <th data-field="people">People</th>
             <th data-field="active_share">Active</th>
-            <th data-field="avg_mood">Mood</th>
-            <th data-field="mood_change">Mood change</th>
+            <th data-field="avg_mood" title="Average check-in, 1 (very low) to 5 (great)">Mood</th>
+            <th data-field="mood_change" title="Last 4 weeks against the first 4, on the 1 to 5 scale. 0.10 is like 1 in 10 check-ins moving one face.">Mood change</th>
             <th data-field="late_night_share">After bedtime</th>
             <th data-field="breaks_skipped">Breaks skipped</th>
             <th data-field="top_theme">Top worry theme</th>
@@ -177,9 +230,9 @@
   <section class="mp-sec" id="campaigns">
     <header>
       <h2>Wellness campaigns</h2>
-      <p class="mp-note">Themed weeks Mochi delivered as friendly lines, with your note on the first day. "During" compares the campaign week with the two weeks before it, for the group picked above.</p>
+      <p class="mp-note">Themed weeks Mochi delivered as friendly lines, with your note on the first day. "During" compares the campaign week with the two weeks before it, for the group picked.</p>
     </header>
-    <div class="mp-card">
+    <div class="mp-card" id="campaign-history">
       <div class="mp-tablebox">
         <table class="mp-table" id="t-campaigns">
           <thead><tr><th>Campaign</th><th>Dates</th><th>Your note</th><th>During the campaign</th></tr></thead>
@@ -187,6 +240,9 @@
         </table>
       </div>
     </div>
+    <h3 class="mp-subh">Campaigns you can run</h3>
+    <p class="mp-note">Pick a theme and dates with Little Smoke Studio. Mochi says one line a day on the theme, adds your note on the first day, and Pulse shows what changed.</p>
+    <div class="mp-library" id="campaign-library"></div>
   </section>
 
   <section class="mp-sec" id="privacy">
@@ -194,6 +250,7 @@
       <h2>What HR can and cannot see</h2>
       <p class="mp-note">The same rules apply in every Mochi for Teams account.</p>
     </header>
+    <div class="mp-facts" id="privacy-facts" aria-label="This account"></div>
     <div class="mp-privacy">
       <div class="mp-card"><h3>Shared, as totals only</h3><ul>
         <li>Mood check-in levels, counted per group</li>
@@ -214,9 +271,7 @@
       </ul></div>
     </div>
   </section>
-</div>
-
-
+</main>
 </div>
 <article id="report" class="report" aria-hidden="true"></article>
 <script src="vendor/d3.min.js"></script>
