@@ -885,16 +885,11 @@ function buildMenu() {
       ...(Apps.supported() ? [appsItem(M)] : []),
       { label: state.teams ? '🏢 ' + state.teams.name : M('teams'), ...tip('teams'), click: openTeams },
       { type: 'separator' },
-      { label: M('schedule'), ...tip('schedule'), submenu: [
-        ...[22, 23, 0, 1].map((h) => ({
-          label: M('bedAt', I18N.hourLabel(state.lang, h)),
-          type: 'radio',
-          checked: state.schedule !== 'night' && state.bedtime === h,
-          click: () => setSchedule('day', h),
-        })),
-        { type: 'separator' },
-        { label: M('nightShift'), type: 'radio', checked: state.schedule === 'night', click: () => setSchedule('night') },
-      ] },
+      { label: M('schedule'), ...tip('schedule'), submenu: MenuRules.scheduleItems(state, {
+        labelFor: (h) => M('bedAt', I18N.hourLabel(state.lang, h)),
+        nightLabel: M('nightShift'),
+        pick: setSchedule,
+      }) },
       { label: M('buddy'), ...tip('buddy'), submenu: SKINS.map((sk) => ({
         label: sk.label,
         type: 'radio',
