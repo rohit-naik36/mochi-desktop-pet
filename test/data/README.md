@@ -79,11 +79,25 @@ Regenerate these with `node tools/check-worry-set.mjs` after any edit.
 - `spot-check.csv`: the worries only, for the second person. They fill in `situations`, `timing`, `event` and an optional `comment` without seeing our labels.
 - `spot-check-key.csv`: our labels for the same rows. Don't share it until the sheet comes back.
 
-**Status: not done yet.** Disagreements go here.
+**Status: done** on 50 rows (37 `siddhesh-reviewed`, 13 `siddhesh`). The filled sheet is `spot-check-filled.csv`, and `node tools/spot-check-compare.mjs` reproduces the numbers below. `spot-check-key.csv` keeps our labels as they were before the check.
+
+- Same first situation: 49/50 (98%). The first label was shared one way or the other on all 50.
+- Identical situation lists: 42/50 (84%). Every difference is an extra second label on one side.
+- Same timing: 49/50 (98%). Same event: 50/50 (100%).
 
 | row | worry | ours | theirs | resolved as |
 |---|---|---|---|---|
-| | | | | |
+| 130 | i have to hand in the lab report at 9 am and the graph is wrong | deadline | deadline mistake | theirs: a wrong graph is a mistake |
+| 190 | my daughter keeps getting stomach aches every morning before school... | health_worry | health_worry relationships | theirs: parenting worry too |
+| 224 | my kids fight non stop and i feel like a referee | relationships | relationships exhausted | theirs |
+| 278 | power cut all day and the inverter died | bad_day | bad_day venting | theirs |
+| 364 | got splashed by a cab, dropped my earphones in a puddle, and now my charger wont even work | timing past | timing today | theirs: "and now" places it today |
+| 376 | quietest house in the world since we put maxi down last month | grief | grief loneliness | theirs |
+| 386 | my social battery died around 2pm and i still have a family dinner to get through | exhausted | exhausted relationships | theirs |
+| 391 | submission portal locks at 11:59pm and my laptop decided to do a mandatory windows update at 11:30 | deadline | deadline bad_day | theirs |
+| 410 | the grant application closes in 3 hours and my co-author is not picking up | deadline | deadline work_conflict | theirs: an unreachable collaborator |
+
+All 9 were resolved by adding the other person's label, because rule 1 asks for every situation a reasonable person would accept. The main pattern is that we under-labelled mixed worries rather than mislabelling them.
 
 ## Running the eval
 
