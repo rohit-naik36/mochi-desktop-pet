@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
 require('../src/worry-bank-data.js');
 const Embed = require('../src/worry-embed.js');
-const Rules = require('../src/worry-bank.js');
+const Rules = require('./try-bank-fix.cjs')(); // src/worry-bank.js, or a #130 experiment copy
 const Worry = require('../src/worry.js');
 const cfg = JSON.parse(fs.readFileSync(root + 'src/ai-models.json', 'utf8'));
 const OLD = process.env.OLD_BANK ? require(process.env.OLD_BANK) : null; // develop's src/worry-bank.js, if given
@@ -121,7 +121,9 @@ const neverFor = (r) => {
 if (process.env.SET === 'heldout') CASES.splice(0, CASES.length, ...fixture('worries-heldout'));
 else if (process.env.SET === 'eval' && fs.existsSync(EVAL)) {
   const rows = fs.readFileSync(EVAL, 'utf8').split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l));
-  CASES.splice(0, CASES.length, ...rows.map((r) => [r.text, r.situations, neverFor(r), r.author || 'unknown']));
+  // SPLIT=tune|score: only the even (tune) or odd (score) lines, so a fix tuned on one half is scored on the other (#130).
+  const half = rows.map((r, i) => ({ ...r, line: i + 1 })).filter((r) => !process.env.SPLIT || (process.env.SPLIT === 'tune' ? r.line % 2 === 0 : r.line % 2 === 1));
+  CASES.splice(0, CASES.length, ...half.map((r) => [r.text, r.situations, neverFor(r), r.author || 'unknown']));
 } else CASES.push(...fixture('worries-dev'));
 
 const now = () => Number(process.hrtime.bigint() / 1000n) / 1000;
