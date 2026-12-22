@@ -79,7 +79,7 @@ Regenerate these with `node tools/check-worry-set.mjs` after any edit.
 - `spot-check.csv`: the worries only, for the second person. They fill in `situations`, `timing`, `event` and an optional `comment` without seeing our labels.
 - `spot-check-key.csv`: our labels for the same rows. Don't share it until the sheet comes back.
 
-**Status: done** on 50 rows (37 `siddhesh-reviewed`, 13 `siddhesh`). The filled sheet is `spot-check-filled.csv`, and `node tools/spot-check-compare.mjs` reproduces the numbers below. `spot-check-key.csv` keeps our labels as they were before the check.
+**Status: done** by a friend who was not involved in writing or labelling the set, on 50 rows (37 `siddhesh-reviewed`, 13 `siddhesh`). The filled sheet is `spot-check-filled.csv`, and `node tools/spot-check-compare.mjs` reproduces the numbers below. `spot-check-key.csv` keeps our labels as they were before the check.
 
 - Same first situation: 49/50 (98%). The first label was shared one way or the other on all 50.
 - Identical situation lists: 42/50 (84%). Every difference is an extra second label on one side.
