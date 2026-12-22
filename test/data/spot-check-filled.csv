@@ -1,0 +1,51 @@
+row,text,situations,timing,event,comment
+3,had to tell my kid we cant do the school trip this year,money relationships,past,,Sounds like a money pinch affecting family; 'had to tell' puts it in the past.
+28,pretty sure i heard every single bird start up this morning,sleep_late,today,,Indirect way of saying up all night; 'this morning' reads as today.
+29,melatonin isnt working anymore,sleep_late health_worry,unknown,,"Could lean health_worry too, but primary is clearly trouble sleeping."
+33,i still have moms voicemails saved and i cant delete them,grief,unknown,,
+48,our team of 12 is now 3 and i wasnt one of the 3,job_loss,past,,
+60,client pulled the contract so the agency let half of us go,job_loss,past,,
+69,im dragging myself through every single day,exhausted,unknown,,
+76,they keep calling me the expert and i google half of what i say,impostor,unknown,,
+103,"i approved the wrong version of the design for print, 2000 copies",mistake,past,,
+106,My manager said my last three reports were sloppy.,criticism,past,,
+108,my chapter came back from the publisher with notes on literally every page,criticism,past,,
+121,have to submit the audit by 6 and im barely halfway,deadline,today,,Assuming 'by 6' means later today.
+123,thesis submission is in 10 days and i have 3 chapters left,deadline,later,,
+127,"boss wants the summary ""by eod"" and its already 5",deadline,today,,
+130,i have to hand in the lab report at 9 am and the graph is wrong,deadline mistake,tomorrow,,Could be 'today' or 'tomorrow' depending on when written; '9 am' usually implies next morning.
+140,"giving a talk at the meetup tonight, first time on stage",exams_interviews,today,presentation,
+141,cat exam in 3 weeks and my mocks are terrible,exams_interviews,later,exam,
+152,the lease ends in two months and we dont know where well live,future_uncertainty,later,,
+172,finally moved into our own flat today,good_news,today,,
+175,we got engaged last night!!,good_news,past,,
+183,chest feels tite whenever i climb stairs latly,health_worry,unknown,,
+190,"my daughter keeps getting stomach aches every morning before school, the doctor says she's fine physically but she cries at the gate and i don't know what's going on",health_worry relationships,unknown,,"Could also be parenting/relationships stress, though health is the entry point."
+195,wrist pain from typing and my manager says to push through,health_worry work_conflict,unknown,,
+196,"i eat dinner in front of my laptop every night, just me",loneliness,unknown,,
+214,my teenage son slammed the door and hasnt spoken to me since,relationships,past,,
+224,my kids fight non stop and i feel like a referee,relationships exhausted,unknown,,
+226,why cant i be normal like everyone else,self_criticism,unknown,,
+252,days just blur into each other,stuck_bored,unknown,,
+259,the wifi has died 4 times during calls today and i want to throw the router,venting bad_day,today,,
+261,i'm not asking for advice i just need to let this out,venting,unknown,,
+278,power cut all day and the inverter died,bad_day venting,today,,
+291,my manager changes the priorities every single day and blames us,work_conflict,unknown,,
+294,the team chat goes silent whenever i post something,work_conflict loneliness,unknown,,
+297,i wake up at 4 every day and lie there,sleep_late,unknown,,
+310,i have this knot in my stomach,general,unknown,,"Vague physical anxiety cue, no clear situation."
+323,a hundred small worries,general,unknown,,
+325,worrid,general,unknown,,
+331,got till thursday to finish the entire deck and ive barely picked a template,deadline,later,,Assuming Thursday isn't tomorrow.
+339,just feel kinda blah today,general,today,,"Could lean stuck_bored, went with general since it's very vague."
+352,transferred the rent money to the wrong upi id and the guy isnt answering,money mistake,past,,
+363,"nothing sounds fun anymore, even the shows i usually like feel boring",stuck_bored,unknown,,
+364,"got splashed by a cab, dropped my earphones in a puddle, and now my charger wont even work",bad_day,today,,'and now' puts it in today.
+371,looked in the mirror before the party and just felt so gross about myself,self_criticism,past,,
+376,quietest house in the world since we put maxi down last month,grief loneliness,past,,Pet loss + quiet house.
+379,opened the doc to start writing and just stared at the blinking cursor for 45 mins,stuck_bored,past,,
+386,my social battery died around 2pm and i still have a family dinner to get through,exhausted relationships,today,,
+391,submission portal locks at 11:59pm and my laptop decided to do a mandatory windows update at 11:30,deadline bad_day,today,,
+400,cleaned out the cupboard and his sweaters still smell like that old spice aftershave,grief,past,,Could be grief or breakup/relationships; first instinct is grief.
+401,came home from shift and just sat on the edge of the bed with my shoes still on for 40 mins,exhausted,past,,
+410,the grant application closes in 3 hours and my co-author is not picking up,deadline work_conflict,today,,Close to work_conflict/relationships too since co-author is MIA.
