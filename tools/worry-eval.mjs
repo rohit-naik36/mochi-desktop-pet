@@ -121,7 +121,7 @@ const neverFor = (r) => {
 if (process.env.SET === 'heldout') CASES.splice(0, CASES.length, ...fixture('worries-heldout'));
 else if (process.env.SET === 'eval' && fs.existsSync(EVAL)) {
   const rows = fs.readFileSync(EVAL, 'utf8').split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l));
-  CASES.splice(0, CASES.length, ...rows.map((r) => [r.text, r.situations, neverFor(r)]));
+  CASES.splice(0, CASES.length, ...rows.map((r) => [r.text, r.situations, neverFor(r), r.author || 'unknown']));
 } else CASES.push(...fixture('worries-dev'));
 
 const now = () => Number(process.hrtime.bigint() / 1000n) / 1000;
@@ -153,10 +153,13 @@ function bankLine(skin, text) {
 }
 
 const methods = OLD ? ['old', 'rules', 'smart'] : ['rules', 'smart'];
-const stats = Object.fromEntries(methods.map((m) => [m, { right: 0, general: 0, generalOk: 0, wrong: 0, bad: 0, good: 0, n: 0, sim: 0, simN: 0 }]));
+const blank = () => Object.fromEntries(methods.map((m) => [m, { right: 0, general: 0, generalOk: 0, wrong: 0, bad: 0, good: 0, n: 0, sim: 0, simN: 0 }]));
+const stats = blank();
+const byAuthor = {}; // SET=eval: the same scores for each author's worries (#129)
 const matchMs = [];
 const examples = [];
-for (const [text, ok, bad] of CASES) {
+for (const [text, ok, bad, author] of CASES) {
+  const A = author ? (byAuthor[author] ||= blank()) : null;
   const q = judge ? Embed.toInt8(await judge.embed(text)) : null;
   const row = { text, out: {} };
   for (const skin of SKINS) {
@@ -170,12 +173,16 @@ for (const [text, ok, bad] of CASES) {
         const r = Worry.respond(text, '', 'en', null, skin, m === 'smart' ? { ranked } : {});
         if (!r.bank) continue;
         S.n++;
+        const AS = A && A[m];
+        if (AS) AS.n++;
         const ruledOut = bad.some((re) => re.test(r.comfort));
-        if (r.bank === 'general') { S.general++; if (ok.includes('general')) S.generalOk++; }
-        else if (ok.includes(r.bank)) S.right++;
-        else S.wrong++;
+        const kind = r.bank === 'general' ? 'general' : ok.includes(r.bank) ? 'right' : 'wrong';
+        S[kind]++;
+        if (AS) AS[kind]++;
+        if (kind === 'general' && ok.includes('general')) S.generalOk++;
         // Fits: the right situation, or the neutral line for a worry too vague to name one, and nothing ruled out.
-        if ((ok.includes(r.bank)) && !ruledOut) S.good++;
+        if ((ok.includes(r.bank)) && !ruledOut) { S.good++; if (AS) AS.good++; }
+        if (ruledOut && AS) AS.bad++;
         if (ruledOut) { S.bad++; if (process.env.DEBUG) console.error('RULED OUT', m, text, '->', r.comfort); }
         if (process.env.DEBUG && !ok.includes(r.bank) && i === 0) console.error('WRONG', m, skin, text, '->', r.bank);
         const line = judge && r.bank !== 'general' ? bankLine(skin, r.comfort) : null;
@@ -196,6 +203,13 @@ const p1 = (n, d) => `${Math.round((1000 * n) / d) / 10}%`;
 for (const m of methods) {
   const S = stats[m];
   console.log(`| ${m} | ${p1(S.good, S.n)} | ${p1(S.right, S.n)} | ${p1(S.general, S.n)} | ${p1(S.wrong, S.n)} | ${p1(S.bad, S.n)} |` + (judge ? ` ${S.simN ? (S.sim / S.simN).toFixed(3) : '-'} |` : ''));
+}
+if (Object.keys(byAuthor).length) {
+  console.log('\nBy author:\n\n| author | method | worries | fits | right situation | general | wrong situation | rules out |\n|---|---|---|---|---|---|---|---|');
+  for (const [a, st] of Object.entries(byAuthor)) {
+    const n = CASES.filter((c) => c[3] === a).length;
+    for (const m of methods) { const S = st[m]; console.log(`| ${a} | ${m} | ${n} | ${p1(S.good, S.n)} | ${p1(S.right, S.n)} | ${p1(S.general, S.n)} | ${p1(S.wrong, S.n)} | ${p1(S.bad, S.n)} (${S.bad}) |`); }
+  }
 }
 matchMs.sort((a, b) => a - b);
 const q = (p) => matchMs[Math.floor(p * (matchMs.length - 1))].toFixed(1);
