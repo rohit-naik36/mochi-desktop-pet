@@ -148,6 +148,22 @@ health_worry) · "my mind wont settle" (→ sleep_late).
 - **Threshold:** see below. Raising the margin does not help.
 - **Bank gap:** effectively none. Only the 2 "no fitting line" misses come from the bank side.
 
+## The three known misses from #128
+
+The issue lists three misses from the old 60-worry set. Rerun on this branch, with `worry.js` and the
+smoke buddy:
+
+| worry | old result | now | top-3 scores | cause here |
+|---|---|---|---|---|
+| "work is stressing me out" | stuck_bored | **general (accepted)** | general -0.43, work_conflict -0.53, exhausted -0.64 | fixed already: general is one of its accepted labels |
+| "I cannot make myself start anything today" | bad_day | bad_day (still a miss) | bad_day -0.15, stuck_bored -0.46, deadline -0.49 | a surface word (group A): "today" pulls it to bad_day |
+| "broke production at work today and everyone noticed" | bad_day | bad_day (still a miss) | bad_day -0.30, mistake -0.58, criticism -0.58 | overlapping situations (group C), with "today" pushing it to bad_day |
+
+Both remaining misses are the same pattern found in the #129 set: "today" pulls a worry to `bad_day`
+even when it is about being stuck or a mistake. Compare "cant make myself start the essay smh" and
+"left the stove on and the pan is ruined". The good-news fix doesn't change them. Fix 2 below (contrast
+example worries) would target them: mistakes and stuck worries that happen "today".
+
 ## Is the margin too strict or too loose?
 
 The margin is how far the classifier's top situation must lead before it is used. Swept on the tune
