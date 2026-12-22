@@ -108,7 +108,7 @@
  "everything and nothing is wrong": "vague_given_specific",
  "worrid": "vague_given_specific",
  "just feel kinda blah today": "vague_given_specific",
- "mind feels super foggy today": "vague_given_specific",
+ "mind feels super foggy today": "idiom_literal",
  "had a shouting match on slack with someone from sales": "close_neighbour",
  "back to back 14 hour days all month, i come home, eat something standing up, sleep, and do it again, and the weekend just disappears into laundry": "close_neighbour",
  "weekends arent enough to recover anymore": "close_neighbour",

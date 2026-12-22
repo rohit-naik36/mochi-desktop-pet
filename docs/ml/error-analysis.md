@@ -24,12 +24,12 @@ Options for trying fixes without touching `src/`:
 - `GOOD_NEWS_LEAD=0.2` and `SENSITIVE_LEAD=0.1` load a temporary copy of `worry-bank.js` with one guard
   changed (`tools/try-bank-fix.cjs`).
 
-Starting point, reproduced on this branch:
+Starting point, reproduced on this branch. The #129 set is as of 864f2d0, after Rohit's second review:
 
 | set | worries | smart: fits | rules: fits |
 |---|---|---|---|
 | #128 held-out | 210 | 82.5% | 32.7% |
-| #129 eval | 415 | 62.6% | 24.4% |
+| #129 eval | 415 | 62.6% | 23.9% |
 
 ## What a miss is
 
@@ -90,14 +90,14 @@ is about.
 | other surface words (exam, thanks…) | 7 | "my first day at the new school is tomorrow" (future_uncertainty → exams_interviews) · "people who reply all to say thanks, why" (venting → general, the classifier leaned to good_news) |
 | a money word pulls it to `money` | 5 | "sent the salary file to the whole company instead of just finance" (mistake → money) · "birthday today and only my bank sent a message" (loneliness → money) |
 
-### B. The meaning has to be inferred: 41 misses (26%)
+### B. The meaning has to be inferred: 42 misses (27%)
 
 There is no situation word at all, and the worry only makes sense if you know what it implies.
 
 | cause | misses | examples |
 |---|---|---|
 | indirect wording | 16 | "our team of 12 is now 3 and i wasnt one of the 3" (job_loss → impostor) · "i shared my screen with the chat open" (mistake → loneliness) · "the VP laughed a little when i shared my proposal and moved on" (criticism → general) |
-| an idiom read literally | 12 | "my battery is at 2% and its only tuesdayyy" (exhausted → bad_day) · "ive been giving 110% for months and theres nothing left in the tank" (exhausted → money) · "feels like im standing at a crossroads with fog everywhere" (future_uncertainty → health_worry) |
+| an idiom read literally | 13 | "my battery is at 2% and its only tuesdayyy" (exhausted → bad_day) · "ive been giving 110% for months and theres nothing left in the tank" (exhausted → money) · "feels like im standing at a crossroads with fog everywhere" (future_uncertainty → health_worry) |
 | grief without death words | 11 | "empty food bowl in the kitchen and i keep forgetting not to fill it" (grief → mistake) · "first diwali without papa and nobody wants to light the diyas" (grief → impostor) · "we lost the pregnancy at 10 weeks" (grief → health_worry) |
 | a typo or regional word | 2 | "my senior micromanges every single comma" (work_conflict → self_criticism) · "the auto bhaiya charged me double and then started arguing" (venting → relationships) |
 
@@ -130,7 +130,7 @@ labelling choices rather than model errors.
 | good news about a health or loss topic | 2 | the topic words win over the outcome | "mom's knee replacement went super smoothly" (good_news → health_worry) · "my dog came back home after two days missing" (good_news → grief) |
 | no fitting reply line | 2 | the right situation is top, but none of its closest lines pass the fit rules, so smart gives up and the rules pick wrong | "neet is tomorrow and i cant remember anything i studied" (exams_interviews → deadline) |
 
-### E. A vague worry gets a specific situation: 11 misses (7%)
+### E. A vague worry gets a specific situation: 10 misses (6%)
 
 The worry is labelled `general`, but the classifier names a situation.
 
@@ -143,7 +143,7 @@ health_worry) · "my mind wont settle" (→ sleep_late).
 - **Mixed worries:** 21 misses have two labels, and the pick was neither. They are spread across the
   groups above.
 - **Timing:** 17 misses, as group A's time words.
-- **Missing example worries:** groups A, B and C (110 misses). The classifier has 840 examples, about
+- **Missing example worries:** groups A, B and C (111 misses). The classifier has 840 examples, about
   40 per situation, and has never seen these phrasings.
 - **Threshold:** see below. Raising the margin does not help.
 - **Bank gap:** effectively none. Only the 2 "no fitting line" misses come from the bank side.
@@ -212,7 +212,7 @@ estimates assume about half of a group's misses get fixed.
 |---|---|---|---|---|---|
 | 1 | Let the classifier guess good news at a lead of 0.2 or more (fix 1) | 8 | **+1.9 measured** (+1.9 on held-out) | one line in `worry-bank.js`, plus tests | low at 0.2: no wrong congratulations seen |
 | 2 | Contrast example worries for the surface-word groups: time words that aren't deadlines, "review" or "client" that aren't criticism, night words that aren't sleep | 53 | about +6 | about 60 new lines in `worry-situations.js`, re-embed, rerun both sets | low; check held-out doesn't drop |
-| 3 | Example worries that need inference: grief without death words, exhaustion idioms ("battery", "tank", "zombie"), job loss without "fired" | 41 | about +5 | about 50 new examples | low |
+| 3 | Example worries that need inference: grief without death words, exhaustion idioms ("battery", "tank", "zombie"), job loss without "fired" | 42 | about +5 | about 50 new examples | low |
 | 4 | Don't treat a worry as good news in `worry.js` when the classifier is sure it is something else (impostor, relationships, loneliness) | 7 | about +1.5 | small, in `worry.js` | medium: needs care so real good news still gets congratulated |
 | 5 | Stop "died" and "alone" from naming grief and loneliness when they're used loosely ("the wifi died", "the minimum alone") | about 5 of 11 | about +1 | keyword regex in `worry-bank.js` | low |
 | 6 | When no line in the chosen situation fits, use the rules for that situation, not all of them | 2 | +0.5 | small | low |

@@ -153,4 +153,4 @@ line,author,text,expected,picked,stage,top1,score1,top2,score2,top3,score3,lead,
 401,siddhesh,"came home from shift and just sat on the edge of the bed with my shoes still on for 40 mins","exhausted",sleep_late,classifier,sleep_late,-0.481,bad_day,-0.589,job_loss,-0.669,0.108,no,night_words_to_sleep
 409,siddhesh,"every day is literally wake up, work, eat, scroll, sleep, repeat","stuck_bored",sleep_late,classifier,sleep_late,-0.2,stuck_bored,-0.439,bad_day,-0.507,0.239,no,night_words_to_sleep
 413,siddhesh,"everyone else picks this stuff up in a day and it takes me a whole week, im so slow","self_criticism impostor",deadline,classifier,deadline,-0.353,impostor,-0.616,loneliness,-0.624,0.263,no,time_words_to_deadline
-415,siddhesh,"mind feels super foggy today","general exhausted",bad_day,classifier,bad_day,-0.369,general,-0.443,health_worry,-0.715,0.074,no,vague_given_specific
+415,siddhesh,"mind feels super foggy today","exhausted",bad_day,classifier,bad_day,-0.369,general,-0.443,health_worry,-0.715,0.074,no,idiom_literal
