@@ -1,0 +1,156 @@
+line,author,text,expected,picked,stage,top1,score1,top2,score2,top3,score3,lead,keyword,cause
+4,siddhesh-reviewed,"card got declined at the grocery checkout with a queue behind me","money",criticism,classifier,criticism,-0.416,money,-0.437,deadline,-0.651,0.021,no,judged_words_to_criticism
+10,siddhesh-reviewed,"credit card statement is due friday and the minimum alone is scary","money deadline",loneliness,named_word,deadline,-0.172,money,-0.192,loneliness,-0.597,0.020,no,misleading_keyword
+14,siddhesh-reviewed,"was left off the invite for the planning meeting about MY project","work_conflict loneliness",deadline,classifier,deadline,-0.408,mistake,-0.431,criticism,-0.444,0.023,no,time_words_to_deadline
+15,siddhesh-reviewed,"had a shouting match on slack with someone from sales","work_conflict",venting,classifier,venting,-0.343,criticism,-0.545,work_conflict,-0.674,0.202,no,close_neighbour
+16,siddhesh-reviewed,"tl keeps assigning weekend work only to me","work_conflict",deadline,classifier,deadline,-0.338,work_conflict,-0.554,stuck_bored,-0.629,0.216,no,time_words_to_deadline
+18,siddhesh-reviewed,"have to sit next to the person who reported me to hr tomorrow","work_conflict",deadline,rules_fallback,exams_interviews,-0.463,job_loss,-0.527,work_conflict,-0.579,0.064,no,time_words_to_deadline
+19,siddhesh-reviewed,"my senior micromanges every single comma","work_conflict",self_criticism,classifier,self_criticism,-0.657,money,-0.752,exams_interviews,-0.772,0.095,no,typo_or_regional
+20,siddhesh-reviewed,"the two directors disagree and both want me on their side","work_conflict",criticism,classifier,criticism,-0.356,relationships,-0.449,work_conflict,-0.58,0.093,no,judged_words_to_criticism
+28,siddhesh-reviewed,"pretty sure i heard every single bird start up this morning","sleep_late",bad_day,classifier,bad_day,-0.565,sleep_late,-0.567,good_news,-0.568,0.002,no,indirect_wording
+32,siddhesh-reviewed,"first diwali without papa and nobody wants to light the diyas","grief",impostor,classifier,impostor,-0.593,grief,-0.64,loneliness,-0.678,0.047,no,indirect_grief
+33,siddhesh-reviewed,"i still have moms voicemails saved and i cant delete them","grief",general,rules_fallback,grief,-0.517,mistake,-0.529,relationships,-0.543,0.012,no,sensitive_guard
+34,siddhesh-reviewed,"the vet said there was nothing more they could do for bruno","grief",health_worry,classifier,health_worry,-0.331,grief,-0.351,criticism,-0.571,0.020,no,indirect_grief
+35,siddhesh-reviewed,"its been a yr since ajji went and i still set out her cup somtimes","grief",relationships,classifier,relationships,-0.591,good_news,-0.625,health_worry,-0.734,0.034,no,indirect_grief
+36,siddhesh-reviewed,"my grandfathers 13th day ceremony is next week and i dont know how to face everyone","grief",exams_interviews,classifier,exams_interviews,-0.388,grief,-0.422,deadline,-0.603,0.034,no,indirect_grief
+38,siddhesh-reviewed,"sorting through my aunts clothes is so much harder than i thought","grief",relationships,classifier,relationships,-0.488,grief,-0.573,impostor,-0.686,0.085,no,indirect_grief
+40,siddhesh-reviewed,"empty food bowl in the kitchen and i keep forgetting not to fill it","grief",mistake,classifier,mistake,-0.616,deadline,-0.637,bad_day,-0.649,0.021,no,indirect_grief
+41,siddhesh-reviewed,"a client i worked with for years passed suddenly and nobody at work mentions it","grief",good_news,other,work_conflict,-0.453,loneliness,-0.533,criticism,-0.595,0.080,no,good_news_words_false
+43,siddhesh-reviewed,"we lost the pregnancy at 10 weeks","grief",health_worry,classifier,health_worry,-0.221,grief,-0.479,mistake,-0.677,0.258,no,indirect_grief
+44,siddhesh-reviewed,"cant listen to old songs anymore, they all remind me of her","grief",general,rules_fallback,grief,-0.458,stuck_bored,-0.54,venting,-0.598,0.082,no,sensitive_guard
+46,siddhesh-reviewed,"they walked me out of the building with a cardboard box","job_loss",general,rules_fallback,job_loss,-0.429,bad_day,-0.493,criticism,-0.533,0.064,no,sensitive_guard
+47,siddhesh-reviewed,"access to my work laptop got revoked this morning, no warning","job_loss",bad_day,classifier,bad_day,-0.282,work_conflict,-0.454,job_loss,-0.517,0.172,no,indirect_wording
+48,siddhesh-reviewed,"our team of 12 is now 3 and i wasnt one of the 3","job_loss",impostor,classifier,impostor,-0.432,work_conflict,-0.571,loneliness,-0.605,0.139,no,indirect_wording
+50,siddhesh-reviewed,"my last day is friday and i have nothing lined up","job_loss future_uncertainty",loneliness,classifier,loneliness,-0.429,deadline,-0.438,bad_day,-0.688,0.009,no,indirect_wording
+51,siddhesh-reviewed,"got a 15 min calendar invite from hr titled ""update"" and yeah","job_loss",deadline,classifier,deadline,-0.569,good_news,-0.612,job_loss,-0.632,0.043,no,time_words_to_deadline
+53,siddhesh-reviewed,"the funding round fell through at the last minute and the founders called everyone in on friday evening to say the studio is shutting down","job_loss",deadline,classifier,deadline,-0.04,job_loss,-0.074,criticism,-0.233,0.034,no,time_words_to_deadline
+54,siddhesh-reviewed,"keep opening linkedin and closing it, too embarrassed to post that im looking","job_loss",deadline,classifier,deadline,-0.648,stuck_bored,-0.652,mistake,-0.658,0.004,no,time_words_to_deadline
+58,siddhesh-reviewed,"after 8 yrs there its weird to wake up with nowhere to be","job_loss",sleep_late,classifier,sleep_late,-0.071,future_uncertainty,-0.443,health_worry,-0.674,0.372,no,night_words_to_sleep
+59,siddhesh-reviewed,"i was the only one on probation they didnt keep","job_loss self_criticism",general,rules_fallback,job_loss,-0.416,loneliness,-0.513,criticism,-0.536,0.097,no,sensitive_guard
+61,siddhesh-reviewed,"my battery is at 2% and its only tuesdayyy","exhausted",bad_day,classifier,bad_day,-0.453,exhausted,-0.722,sleep_late,-0.744,0.269,no,idiom_literal
+62,siddhesh-reviewed,"i fall asleep in the cab every evening, litrally every evening","exhausted",sleep_late,classifier,sleep_late,0.293,exhausted,-0.482,impostor,-0.616,0.775,no,night_words_to_sleep
+63,siddhesh-reviewed,"even replying to a text feels like climbing a hill","exhausted",criticism,classifier,criticism,-0.64,exhausted,-0.662,bad_day,-0.685,0.022,no,idiom_literal
+64,siddhesh-reviewed,"back to back 14 hour days all month, i come home, eat something standing up, sleep, and do it again, and the weekend just disappears into laundry","exhausted",stuck_bored,classifier,stuck_bored,-0.538,bad_day,-0.599,exhausted,-0.606,0.061,no,close_neighbour
+65,siddhesh-reviewed,"i cancelled plans again because i just cant","exhausted",general,rules_fallback,job_loss,-0.541,future_uncertainty,-0.686,venting,-0.692,0.145,no,indirect_wording
+66,siddhesh-reviewed,"between the newborn and the job i havent had a minute to myself in weeks","exhausted relationships",deadline,classifier,deadline,-0.543,exhausted,-0.578,job_loss,-0.624,0.035,no,time_words_to_deadline
+67,siddhesh-reviewed,"had three coffees and im still a zombie","exhausted",sleep_late,classifier,sleep_late,-0.496,health_worry,-0.605,grief,-0.781,0.109,no,idiom_literal
+68,siddhesh-reviewed,"weekends arent enough to recover anymore","exhausted",bad_day,classifier,bad_day,-0.487,loneliness,-0.631,exhausted,-0.695,0.144,no,close_neighbour
+69,siddhesh-reviewed,"im dragging myself through every single day","exhausted",stuck_bored,classifier,stuck_bored,-0.213,bad_day,-0.645,deadline,-0.647,0.432,no,close_neighbour
+72,siddhesh-reviewed,"ive been giving 110% for months and theres nothing left in the tank","exhausted",money,classifier,money,-0.552,exhausted,-0.553,stuck_bored,-0.672,0.001,no,idiom_literal
+73,siddhesh-reviewed,"cooked, cleaned, worked, now i have to help with homework, i want to lie on the floor","exhausted",sleep_late,classifier,sleep_late,-0.625,stuck_bored,-0.681,venting,-0.707,0.056,no,night_words_to_sleep
+74,siddhesh-reviewed,"need a holiday from my holiday tbh","exhausted",venting,classifier,venting,-0.389,deadline,-0.558,loneliness,-0.649,0.169,no,idiom_literal
+77,siddhesh-reviewed,"got promoted and i keep waiting for someone to say it was a mistake","impostor",good_news,other,impostor,-0.29,mistake,-0.635,criticism,-0.695,0.345,no,good_news_words_false
+78,siddhesh-reviewed,"everyone on this team speaks so confidently in meetings, throwing around terms i've never heard, and i just nod along and pray nobody asks me anything","impostor",loneliness,classifier,loneliness,-0.398,impostor,-0.43,work_conflict,-0.479,0.032,no,indirect_wording
+80,siddhesh-reviewed,"my code reviews feel like someone will finally see i dont know what im doing","impostor",criticism,classifier,criticism,-0.348,impostor,-0.414,future_uncertainty,-0.699,0.066,no,judged_words_to_criticism
+82,siddhesh-reviewed,"im the youngest in the room and it shows","impostor",relationships,classifier,relationships,-0.517,sleep_late,-0.613,impostor,-0.633,0.096,no,indirect_wording
+83,siddhesh-reviewed,"i think i just got lucky in every interview ive passed","impostor self_criticism",good_news,other,good_news,-0.206,exams_interviews,-0.278,impostor,-0.387,0.072,no,good_news_words_false
+84,siddhesh-reviewed,"juniors come to me with questions and i'm basically bluffing every answer","impostor",exams_interviews,classifier,exams_interviews,-0.206,impostor,-0.421,venting,-0.521,0.215,no,other_surface_word
+86,siddhesh-reviewed,"they put my name on the paper and i barely contributed","impostor",criticism,classifier,criticism,-0.339,impostor,-0.502,mistake,-0.523,0.163,no,judged_words_to_criticism
+92,siddhesh-reviewed,"sent the salary file to the whole company instead of just finance","mistake",money,classifier,money,-0.273,mistake,-0.295,job_loss,-0.467,0.022,no,money_words_to_money
+95,siddhesh-reviewed,"left the stove on and the pan is ruined, could have been worse","mistake",bad_day,classifier,bad_day,-0.237,criticism,-0.273,mistake,-0.456,0.036,no,close_neighbour
+97,siddhesh-reviewed,"merged into main without the review, and now the build is red","mistake",criticism,classifier,criticism,-0.329,mistake,-0.527,stuck_bored,-0.702,0.198,no,judged_words_to_criticism
+98,siddhesh-reviewed,"forgot to pick up my son from tuition, he waited an hour","mistake relationships",money,classifier,money,-0.339,mistake,-0.488,deadline,-0.577,0.149,no,money_words_to_money
+101,siddhesh-reviewed,"i shared my screen with the chat open","mistake",loneliness,classifier,loneliness,-0.423,good_news,-0.562,relationships,-0.571,0.139,no,indirect_wording
+102,siddhesh-reviewed,"the whole team was waiting at the station for the offsite and i was the one with all the tickets on my phone, and i missed the train by two minutes","mistake",loneliness,classifier,loneliness,-0.182,bad_day,-0.375,mistake,-0.38,0.193,no,indirect_wording
+103,siddhesh-reviewed,"i approved the wrong version of the design for print, 2000 copies","mistake",criticism,classifier,criticism,-0.098,mistake,-0.219,deadline,-0.594,0.121,no,judged_words_to_criticism
+104,siddhesh-reviewed,"i scheduled the newsletter to go out with the placeholder text","mistake",deadline,classifier,deadline,-0.432,mistake,-0.553,criticism,-0.568,0.121,no,time_words_to_deadline
+106,siddhesh-reviewed,"My manager said my last three reports were sloppy.","criticism",work_conflict,named_word,criticism,0.004,work_conflict,-0.382,job_loss,-0.653,0.386,no,misleading_keyword
+111,siddhesh-reviewed,"someone said my presentation was boring in the anonymous survey","criticism",exams_interviews,named_word,criticism,0.068,exams_interviews,-0.343,impostor,-0.79,0.411,no,misleading_keyword
+116,siddhesh-reviewed,"the VP laughed a little when i shared my proposal and moved on","criticism",general,rules_fallback,good_news,-0.278,criticism,-0.464,relationships,-0.626,0.186,no,indirect_wording
+125,siddhesh-reviewed,"portfolio review closes sunday and ive got two pieces done","deadline",criticism,classifier,criticism,-0.321,deadline,-0.437,exams_interviews,-0.666,0.116,no,judged_words_to_criticism
+127,siddhesh-reviewed,"boss wants the summary ""by eod"" and its already 5","deadline",work_conflict,classifier,work_conflict,-0.386,deadline,-0.47,criticism,-0.702,0.084,no,close_neighbour
+132,siddhesh-reviewed,"gst return is due next week and the accounts are a mess","deadline",money,classifier,money,-0.18,deadline,-0.265,exams_interviews,-0.671,0.085,no,money_words_to_money
+136,siddhesh-reviewed,"neet is tomorrow and i cant remember anything i studied","exams_interviews",deadline,rules_fallback,exams_interviews,-0.098,mistake,-0.649,future_uncertainty,-0.725,0.551,no,no_fitting_line
+137,siddhesh-reviewed,"final round at 3, my hands are cold already","exams_interviews",deadline,classifier,deadline,-0.533,exhausted,-0.593,exams_interviews,-0.629,0.060,no,time_words_to_deadline
+139,siddhesh-reviewed,"chem practical tomorrow and i always freeze with the burette","exams_interviews",deadline,classifier,deadline,-0.416,exams_interviews,-0.534,health_worry,-0.772,0.118,no,time_words_to_deadline
+146,siddhesh-reviewed,"hr round in an hour, what if they ask about my gap year","exams_interviews",future_uncertainty,rules_fallback,exams_interviews,0.016,job_loss,-0.497,future_uncertainty,-0.633,0.513,no,no_fitting_line
+148,siddhesh-reviewed,"my demo crashed in front of the client and i stood there frozen","exams_interviews mistake",bad_day,classifier,bad_day,-0.531,deadline,-0.581,criticism,-0.585,0.050,no,close_neighbour
+150,siddhesh-reviewed,"got shortlisted at my dream company and i feel underqualified for the interview","exams_interviews impostor",good_news,other,impostor,-0.194,exams_interviews,-0.384,good_news,-0.463,0.190,yes,good_news_words_false
+151,siddhesh-reviewed,"Everyone my age seems to have a plan. I have none.","future_uncertainty",loneliness,classifier,loneliness,-0.149,impostor,-0.285,future_uncertainty,-0.401,0.136,no,indirect_wording
+158,siddhesh-reviewed,"waiting to hear if the project gets renewed","future_uncertainty",general,rules_fallback,deadline,-0.303,exams_interviews,-0.55,future_uncertainty,-0.561,0.247,no,other_surface_word
+165,siddhesh-reviewed,"feels like im standing at a crossroads with fog everywhere","future_uncertainty",health_worry,classifier,health_worry,-0.549,sleep_late,-0.578,future_uncertainty,-0.583,0.029,no,idiom_literal
+167,siddhesh-reviewed,"my sister had her baby this morning, im an aunt!","good_news",relationships,other,good_news,-0.027,grief,-0.457,venting,-0.674,0.430,no,misleading_keyword
+169,siddhesh-reviewed,"the client loved the pitch and signed on the spot","good_news",general,rules_fallback,good_news,0.267,work_conflict,-0.414,criticism,-0.551,0.681,no,good_news_guard
+170,siddhesh-reviewed,"my startup just got its first paying customer","good_news",general,rules_fallback,good_news,0.07,money,-0.249,work_conflict,-0.632,0.319,no,good_news_guard
+171,siddhesh-reviewed,"scored 92 in boards, mom cried","good_news",general,rules_fallback,good_news,-0.518,criticism,-0.552,grief,-0.599,0.034,no,good_news_guard
+172,siddhesh-reviewed,"finally moved into our own flat today","good_news",general,rules_fallback,good_news,-0.052,bad_day,-0.58,relationships,-0.632,0.528,no,good_news_guard
+174,siddhesh-reviewed,"after 6 months of trying i finally got a callback and then an offer","good_news",general,rules_fallback,good_news,-0.098,future_uncertainty,-0.588,money,-0.681,0.490,no,good_news_guard
+176,siddhesh-reviewed,"my dog came back home after two days missing","good_news",grief,classifier,grief,-0.119,loneliness,-0.576,health_worry,-0.582,0.457,no,good_news_about_bad_topic
+177,siddhesh-reviewed,"the biopsy came back clear","good_news",health_worry,named_word,health_worry,0.312,good_news,-0.343,criticism,-0.79,0.655,no,misleading_keyword
+178,siddhesh-reviewed,"i hit my savings goal for the year","good_news",money,rules_fallback,good_news,0.112,money,-0.119,future_uncertainty,-0.56,0.231,no,good_news_guard
+179,siddhesh-reviewed,"got the scholarship for my masters abroad","good_news",general,rules_fallback,good_news,-0.178,exams_interviews,-0.462,future_uncertainty,-0.576,0.284,no,good_news_guard
+188,siddhesh-reviewed,"my grandfather keeps forgetting our names","health_worry relationships",grief,classifier,grief,-0.207,mistake,-0.365,relationships,-0.457,0.158,no,close_neighbour
+194,siddhesh-reviewed,"keep googling symptons at night and scaring myself","health_worry",sleep_late,classifier,sleep_late,-0.126,health_worry,-0.206,bad_day,-0.641,0.080,no,night_words_to_sleep
+196,siddhesh-reviewed,"i eat dinner in front of my laptop every night, just me","loneliness",sleep_late,classifier,sleep_late,-0.324,loneliness,-0.454,work_conflict,-0.473,0.130,no,night_words_to_sleep
+199,siddhesh-reviewed,"birthday today and only my bank sent a message","loneliness",money,classifier,money,-0.389,loneliness,-0.496,criticism,-0.639,0.107,no,money_words_to_money
+202,siddhesh-reviewed,"the house is so quiet since the kids left for college","loneliness",relationships,classifier,relationships,-0.259,money,-0.597,loneliness,-0.624,0.338,no,close_neighbour
+209,siddhesh-reviewed,"no one to share good news with","loneliness",good_news,other,loneliness,0.07,venting,-0.713,good_news,-0.757,0.783,no,good_news_words_false
+210,siddhesh-reviewed,"my roommate moved out and now its just me and the fan","loneliness",sleep_late,classifier,sleep_late,-0.605,venting,-0.61,relationships,-0.611,0.005,no,night_words_to_sleep
+213,siddhesh-reviewed,"my best friend has been distant since she got married","relationships loneliness",good_news,other,relationships,0.189,grief,-0.396,future_uncertainty,-0.658,0.585,no,good_news_words_false
+218,siddhesh-reviewed,"he said he needs space and i dont know what that means","relationships",criticism,classifier,criticism,-0.156,future_uncertainty,-0.503,general,-0.567,0.347,no,judged_words_to_criticism
+225,siddhesh-reviewed,"my ex just got engaged and it hit harder than i thought","relationships",good_news,other,relationships,-0.016,good_news,-0.628,future_uncertainty,-0.646,0.612,no,good_news_words_false
+227,siddhesh-reviewed,"i never finish anything i start","self_criticism",stuck_bored,classifier,stuck_bored,-0.076,deadline,-0.416,self_criticism,-0.441,0.340,no,close_neighbour
+229,siddhesh-reviewed,"deleted every pic from the trip because i couldnt stand seeing myself","self_criticism",loneliness,classifier,loneliness,-0.641,mistake,-0.664,stuck_bored,-0.687,0.023,no,indirect_wording
+232,siddhesh-reviewed,"everyone else handles stress better than me","self_criticism",impostor,classifier,impostor,-0.537,exhausted,-0.602,work_conflict,-0.661,0.065,no,close_neighbour
+236,siddhesh-reviewed,"i should be further along by now","self_criticism",future_uncertainty,classifier,future_uncertainty,-0.433,deadline,-0.492,impostor,-0.668,0.059,no,close_neighbour
+239,siddhesh-reviewed,"my brain is so slow compared to my classmates","self_criticism",exams_interviews,classifier,exams_interviews,-0.494,impostor,-0.64,criticism,-0.672,0.146,no,other_surface_word
+240,siddhesh-reviewed,"i'll never be as good as my brother","self_criticism impostor",relationships,named_word,self_criticism,-0.131,relationships,-0.328,impostor,-0.331,0.197,no,misleading_keyword
+242,siddhesh-reviewed,"cant make myself start the essay smh","stuck_bored",general,rules_fallback,exams_interviews,-0.512,stuck_bored,-0.529,deadline,-0.605,0.017,no,other_surface_word
+243,siddhesh-reviewed,"stared at the same line of code for an hour","stuck_bored",bad_day,classifier,bad_day,-0.56,deadline,-0.569,mistake,-0.632,0.009,no,indirect_wording
+245,siddhesh-reviewed,"i've been on the same project for 3 years","stuck_bored",general,rules_fallback,good_news,-0.557,stuck_bored,-0.592,future_uncertainty,-0.692,0.035,no,indirect_wording
+250,siddhesh-reviewed,"its 4pm and i've done one task","stuck_bored",deadline,classifier,deadline,-0.289,sleep_late,-0.679,stuck_bored,-0.723,0.390,no,time_words_to_deadline
+251,siddhesh-reviewed,"i need a new challenge but dont know where to look","stuck_bored",exams_interviews,classifier,exams_interviews,-0.41,stuck_bored,-0.526,health_worry,-0.641,0.116,no,other_surface_word
+252,siddhesh-reviewed,"days just blur into each other","stuck_bored",bad_day,classifier,bad_day,-0.195,stuck_bored,-0.51,relationships,-0.636,0.315,no,idiom_literal
+254,siddhesh-reviewed,"my side project has been stalled for months","stuck_bored",deadline,classifier,deadline,-0.425,criticism,-0.62,health_worry,-0.671,0.195,no,time_words_to_deadline
+257,siddhesh-reviewed,"the auto bhaiya charged me double and then started arguing","venting bad_day",relationships,classifier,relationships,-0.374,money,-0.394,venting,-0.617,0.020,no,typo_or_regional
+259,siddhesh-reviewed,"the wifi has died 4 times during calls today and i want to throw the router","venting bad_day",grief,named_word,grief,-0.335,bad_day,-0.412,venting,-0.653,0.077,no,misleading_keyword
+260,siddhesh-reviewed,"people who reply all to say thanks, why","venting",general,rules_fallback,good_news,-0.483,venting,-0.592,criticism,-0.687,0.109,no,other_surface_word
+262,siddhesh-reviewed,"the delivery app cancelled my order after an hour, i'm so done","venting bad_day",deadline,classifier,deadline,-0.224,job_loss,-0.43,venting,-0.696,0.206,no,time_words_to_deadline
+263,siddhesh-reviewed,"everyone keeps parking in front of my gate and i'm fuming","venting",bad_day,classifier,bad_day,-0.459,venting,-0.509,loneliness,-0.556,0.050,no,close_neighbour
+264,siddhesh-reviewed,"bureaucracy is the worst, three offices for one stamp","venting",deadline,classifier,deadline,-0.356,money,-0.512,bad_day,-0.562,0.156,no,time_words_to_deadline
+269,siddhesh-reviewed,"the society whatsapp group is driving me up the wall","venting",impostor,classifier,impostor,-0.581,loneliness,-0.661,venting,-0.684,0.080,no,idiom_literal
+272,siddhesh-reviewed,"nothin has gone rite since i woke up","bad_day",sleep_late,classifier,sleep_late,-0.039,stuck_bored,-0.59,bad_day,-0.65,0.551,no,night_words_to_sleep
+278,siddhesh-reviewed,"power cut all day and the inverter died","bad_day venting",grief,named_word,bad_day,0.07,grief,-0.218,sleep_late,-0.684,0.288,no,misleading_keyword
+279,siddhesh-reviewed,"cant wait for this day to end honestly, 0/10","bad_day",deadline,classifier,deadline,-0.408,venting,-0.451,bad_day,-0.547,0.043,no,time_words_to_deadline
+280,siddhesh-reviewed,"got snapped at by the client and then my lead, what a day","bad_day criticism",work_conflict,named_word,bad_day,-0.252,work_conflict,-0.556,criticism,-0.607,0.304,no,misleading_keyword
+284,siddhesh-reviewed,"i want to crawl into bed and restart this day","bad_day",sleep_late,classifier,sleep_late,-0.367,bad_day,-0.549,stuck_bored,-0.579,0.182,no,night_words_to_sleep
+292,siddhesh-reviewed,"got into a heated argument with the client lead on a call","work_conflict",criticism,classifier,criticism,-0.312,work_conflict,-0.366,venting,-0.498,0.054,no,judged_words_to_criticism
+294,siddhesh-reviewed,"the team chat goes silent whenever i post something","work_conflict loneliness",criticism,classifier,criticism,-0.585,work_conflict,-0.589,loneliness,-0.607,0.004,no,close_neighbour
+306,siddhesh-reviewed,"my thoughts are like 40 browser tabs open at once","general",criticism,classifier,criticism,-0.528,stuck_bored,-0.587,general,-0.639,0.059,no,idiom_literal
+309,siddhesh-reviewed,"tbh im just on edge","general",venting,classifier,venting,-0.372,general,-0.379,health_worry,-0.769,0.007,no,vague_given_specific
+310,siddhesh-reviewed,"i have this knot in my stomach","general",health_worry,classifier,health_worry,0.005,general,-0.589,grief,-0.809,0.594,no,vague_given_specific
+311,siddhesh-reviewed,"not my best week","general",bad_day,classifier,bad_day,-0.555,general,-0.627,stuck_bored,-0.713,0.072,no,vague_given_specific
+314,siddhesh-reviewed,"a lot is happening at once and i cant keep up","general",stuck_bored,classifier,stuck_bored,-0.581,sleep_late,-0.659,exhausted,-0.697,0.078,no,vague_given_specific
+315,siddhesh-reviewed,"my mind wont settle","general",sleep_late,classifier,sleep_late,-0.59,general,-0.606,future_uncertainty,-0.657,0.016,no,night_words_to_sleep
+317,siddhesh-reviewed,"everything is too much and too fast","general",exhausted,classifier,exhausted,-0.549,bad_day,-0.615,future_uncertainty,-0.651,0.066,no,vague_given_specific
+321,siddhesh-reviewed,"i dont even know where to start","general",future_uncertainty,classifier,future_uncertainty,-0.31,stuck_bored,-0.415,venting,-0.606,0.105,no,vague_given_specific
+322,siddhesh-reviewed,"today i just feel fragile","general",bad_day,classifier,bad_day,-0.299,general,-0.421,impostor,-0.783,0.122,no,vague_given_specific
+324,siddhesh-reviewed,"everything and nothing is wrong","general",self_criticism,classifier,self_criticism,-0.456,good_news,-0.544,general,-0.547,0.088,no,vague_given_specific
+325,siddhesh-reviewed,"worrid","general",self_criticism,classifier,self_criticism,-0.547,bad_day,-0.571,health_worry,-0.664,0.024,no,vague_given_specific
+329,siddhesh-reviewed,"my first day at the new school is tomorrow","future_uncertainty",exams_interviews,classifier,exams_interviews,-0.165,good_news,-0.572,bad_day,-0.618,0.407,no,other_surface_word
+330,siddhesh-reviewed,"parent teacher meeting tomorrow and his grades are bad","relationships",criticism,classifier,criticism,-0.213,exams_interviews,-0.314,deadline,-0.669,0.101,no,judged_words_to_criticism
+337,siddhesh,"eyes are stinging, shoulders are up to my ears, and its only wednesday afternoon","exhausted",bad_day,classifier,bad_day,-0.388,health_worry,-0.43,exhausted,-0.619,0.042,no,idiom_literal
+338,siddhesh,"accidentally hit reply-all to complain about the new policy to the whole department","mistake",criticism,classifier,criticism,-0.431,mistake,-0.464,venting,-0.516,0.033,no,judged_words_to_criticism
+339,siddhesh,"just feel kinda blah today","general",bad_day,classifier,bad_day,-0.218,general,-0.258,stuck_bored,-0.443,0.040,no,vague_given_specific
+345,siddhesh,"found his old reading glasses in the drawer today and just sat on the floor","grief",bad_day,classifier,bad_day,-0.499,stuck_bored,-0.516,good_news,-0.579,0.017,no,indirect_grief
+350,siddhesh,"no one on my team replies on slack until i tag the director","work_conflict",loneliness,classifier,loneliness,-0.177,work_conflict,-0.333,deadline,-0.599,0.156,no,close_neighbour
+355,siddhesh,"mom's knee replacement went super smoothly and she already took a few steps","good_news",health_worry,classifier,health_worry,0.171,good_news,0.127,grief,-0.609,0.044,no,good_news_about_bad_topic
+359,siddhesh,"still catch myself reaching for my phone to text her funny memes before i remember","grief",relationships,classifier,relationships,-0.605,loneliness,-0.624,good_news,-0.696,0.019,no,indirect_grief
+360,siddhesh,"running on fumes and two packets of biscuits today","exhausted",bad_day,classifier,bad_day,-0.422,venting,-0.525,health_worry,-0.535,0.103,no,idiom_literal
+361,siddhesh,"been sending out 15 applications a day for two months and nothing but automated rejections","job_loss future_uncertainty",deadline,classifier,deadline,-0.507,job_loss,-0.572,impostor,-0.598,0.065,no,time_words_to_deadline
+367,siddhesh,"landlord wants the signed lease back tonight and i havent even read the fine print","deadline",criticism,classifier,criticism,-0.31,deadline,-0.539,sleep_late,-0.666,0.229,no,judged_words_to_criticism
+369,siddhesh,"just paid 400 bucks for cold soggy biryani and i need to scream","venting",money,classifier,money,-0.286,venting,-0.4,exhausted,-0.784,0.114,no,money_words_to_money
+371,siddhesh,"looked in the mirror before the party and just felt so gross about myself","self_criticism",impostor,classifier,impostor,-0.542,criticism,-0.656,bad_day,-0.677,0.114,no,close_neighbour
+376,siddhesh,"quietest house in the world since we put maxi down last month","grief loneliness",general,rules_fallback,good_news,-0.553,venting,-0.618,relationships,-0.623,0.065,no,indirect_grief
+380,siddhesh,"left the geyser on all night and now the bathroom ceiling is dripping","mistake",health_worry,classifier,health_worry,-0.437,bad_day,-0.465,sleep_late,-0.513,0.028,no,indirect_wording
+381,siddhesh,"coworker took my slide deck, changed the font, and presented it as his own idea","work_conflict",criticism,classifier,criticism,-0.283,work_conflict,-0.464,good_news,-0.485,0.181,no,judged_words_to_criticism
+383,siddhesh,"got the keys to my first bike today, best feeling ever","good_news",general,rules_fallback,good_news,0.1,bad_day,-0.62,impostor,-0.666,0.720,no,good_news_guard
+386,siddhesh,"my social battery died around 2pm and i still have a family dinner to get through","exhausted relationships",grief,named_word,grief,-0.453,loneliness,-0.56,deadline,-0.689,0.107,no,misleading_keyword
+388,siddhesh,"why is traffic on western express highway always like this even at 11pm, im losing my mind","venting",deadline,classifier,deadline,-0.455,bad_day,-0.5,sleep_late,-0.524,0.045,no,idiom_literal
+389,siddhesh,"pretty sure they hired me by mistake and the appraisal cycle is gonna expose me","impostor",mistake,named_word,impostor,-0.209,mistake,-0.525,job_loss,-0.556,0.316,no,misleading_keyword
+392,siddhesh,"my phone hasn't buzzed with a single personal text since friday","loneliness",bad_day,classifier,bad_day,-0.276,loneliness,-0.338,deadline,-0.47,0.062,no,indirect_wording
+400,siddhesh,"cleaned out the cupboard and his sweaters still smell like that old spice aftershave","grief",relationships,classifier,relationships,-0.412,health_worry,-0.463,bad_day,-0.504,0.051,no,indirect_grief
+401,siddhesh,"came home from shift and just sat on the edge of the bed with my shoes still on for 40 mins","exhausted",sleep_late,classifier,sleep_late,-0.481,bad_day,-0.589,job_loss,-0.669,0.108,no,night_words_to_sleep
+409,siddhesh,"every day is literally wake up, work, eat, scroll, sleep, repeat","stuck_bored",sleep_late,classifier,sleep_late,-0.2,stuck_bored,-0.439,bad_day,-0.507,0.239,no,night_words_to_sleep
+413,siddhesh,"everyone else picks this stuff up in a day and it takes me a whole week, im so slow","self_criticism impostor",deadline,classifier,deadline,-0.353,impostor,-0.616,loneliness,-0.624,0.263,no,time_words_to_deadline
+415,siddhesh,"mind feels super foggy today","exhausted",bad_day,classifier,bad_day,-0.369,general,-0.443,health_worry,-0.715,0.074,no,idiom_literal
