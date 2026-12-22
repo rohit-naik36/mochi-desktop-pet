@@ -37,6 +37,7 @@ for (const r of rows) {
   if (!Array.isArray(r.situations) || !r.situations.length) errors.push(`line ${r.line}: no situations`);
   else for (const s of r.situations) if (!VALID.has(s)) errors.push(`line ${r.line}: unknown situation "${s}"`);
   if (!TIMING.has(r.timing)) errors.push(`line ${r.line}: bad timing "${r.timing}"`);
+  if ((r.situations || []).includes('general') && r.situations.length > 1) errors.push(`line ${r.line}: "general" alongside another situation (rule 2: general only when no situation is named)`);
   if (!EVENT.has(r.event ?? null)) errors.push(`line ${r.line}: bad event "${r.event}"`);
   if (r.event && !(r.situations || []).includes('exams_interviews')) warn.push(`line ${r.line}: event set but not exams_interviews`);
 }

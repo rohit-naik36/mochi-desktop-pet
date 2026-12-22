@@ -355,7 +355,7 @@
 {"text":"mom's knee replacement went super smoothly and she already took a few steps","situations":["good_news"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
 {"text":"bhai literally zero balance in my savings after that bike repair","situations":["money"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
 {"text":"my manager keeps scheduling 1-on-1s and then moving them 5 mins before they start","situations":["work_conflict"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
-{"text":"heavy chest for no real reason","situations":["general","health_worry"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text": "heavy chest for no real reason", "situations": ["health_worry"], "timing": "unknown", "event": null, "notes": "", "author": "siddhesh"}
 {"text":"still catch myself reaching for my phone to text her funny memes before i remember","situations":["grief"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
 {"text":"running on fumes and two packets of biscuits today","situations":["exhausted"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
 {"text":"been sending out 15 applications a day for two months and nothing but automated rejections","situations":["job_loss","future_uncertainty"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
@@ -412,4 +412,4 @@
 {"text":"ate maggi alone in my room while everyone else went out for garba","situations":["loneliness"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
 {"text":"everyone else picks this stuff up in a day and it takes me a whole week, im so slow","situations":["self_criticism","impostor"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
 {"text":"been thinking about switching out of finance completely but starting from zero at 29 is terrifying","situations":["future_uncertainty"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
-{"text":"mind feels super foggy today","situations":["general","exhausted"],"timing":"today","event":null,"notes":"mixed","author":"siddhesh"}
+{"text": "mind feels super foggy today", "situations": ["exhausted"], "timing": "today", "event": null, "notes": "", "author": "siddhesh"}

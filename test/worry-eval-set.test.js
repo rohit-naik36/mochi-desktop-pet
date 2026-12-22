@@ -19,6 +19,7 @@ test('the checker rejects a bad set', () => {
   fs.writeFileSync(tmp, [
     JSON.stringify({ text: 'my landlord raised the rent', situations: ['not_a_situation'], timing: 'soon', event: null }),
     JSON.stringify({ text: 'today was a total write off', situations: ['bad_day'], timing: 'today', event: null }),
+    JSON.stringify({ text: 'everything feels off and my chest is tight', situations: ['general', 'health_worry'], timing: 'unknown', event: null }),
   ].join('\n'));
   const r = spawnSync(process.execPath, [path.join(root, 'tools/check-worry-set.mjs'), tmp], { encoding: 'utf8' });
   fs.rmSync(tmp);
@@ -27,4 +28,5 @@ test('the checker rejects a bad set', () => {
   assert.match(r.stdout, /bad timing "soon"/);
   assert.match(r.stdout, /near-copy/);
   assert.match(r.stdout, /need >= 300/);
+  assert.match(r.stdout, /"general" alongside another situation/);
 });
