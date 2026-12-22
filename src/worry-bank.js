@@ -15,7 +15,7 @@
     ['criticism', /\b(feedback|criticis|critiqu|bad review|performance review|told off|shouted at me|yelled at me|scolded|tore .* apart)\b/],
     ['work_conflict', /\b(my (boss|manager|lead|colleague|coworker|co-worker|team ?mate)|office politics|argument at work|fight at work)\b/],
     ['loneliness', /\b(lonely|alone|no friends|no one (cares|checks|talks)|nobody (cares|checks|talks)|left out|isolated)\b/],
-    ['relationships', /\b(partner|wife|husband|girlfriend|boyfriend|marriage|breakup|broke up|my (mom|mum|dad|parents|family|sister|brother|in-?laws?)|fight with)\b/],
+    ['relationships', /\b(my ex|partner|wife|husband|girlfriend|boyfriend|marriage|breakup|broke up|my (mom|mum|dad|parents|family|sister|brother|in-?laws?)|fight with)\b/],
     ['sleep_late', /\b(can'?t sleep|cannot sleep|insomnia|awake at|up late|late night|no sleep|sleepless)\b/],
     ['exams_interviews', /\b(exam|exams|interview|test tomorrow|results day|viva|presentation tomorrow)\b/],
     ['health_worry', /\b(test results|doctor|hospital|diagnos|scan|biopsy|symptom|sick|ill|pain)\b/],
@@ -28,6 +28,7 @@
 
   function situationFor(text, topicId) {
     if (topicId === 'good') return 'good_news';
+    if (topicId === 'grief') return 'grief'; // worry.js read it as a death, e.g. "passed suddenly"
     const t = ' ' + String(text || '').toLowerCase().replace(/[’']/g, "'") + ' ';
     for (const [key, re] of SITUATIONS) if (re.test(t)) return key;
     return BY_TOPIC[topicId] || 'bad_day';
