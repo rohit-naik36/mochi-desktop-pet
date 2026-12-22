@@ -1,6 +1,6 @@
 # Worry test set (#129)
 
-`worries-eval.jsonl` is an independent test set for **Feed me a worry**: 330 short worries, one JSON object per line, each labelled with the situations a person would accept. It is used only to measure matching. Never copy these worries into `src/worry-situations.js` or tune thresholds on them, or the score stops meaning anything.
+`worries-eval.jsonl` is an independent test set for **Feed me a worry**: 415 short worries, one JSON object per line, each labelled with the situations a person would accept. It is used only to measure matching. Never copy these worries into `src/worry-situations.js` or tune thresholds on them, or the score stops meaning anything.
 
 ```json
 {"text": "salary got delayed AGAIN, 3rd time this year", "situations": ["money"], "timing": "past", "event": null, "notes": "", "author": "..."}
@@ -19,9 +19,9 @@
 
 - Written fresh for this set. None are copied from the bank, `src/worry-situations.js` or `test/fixtures/`. `tools/check-worry-set.mjs` compares every worry against all of those, word-set Jaccard, and fails at 0.6 or more. The closest match today is 0.57. The first draft had 12 near-copies, which were rewritten.
 - The set avoids the obvious words on purpose. A worry "avoids the obvious word" when `worry-bank.js`'s situation regexes would not name any of its labelled situations, so only meaning can match it. Example: "the baby was up every hour and so was i" for `sleep_late`.
-- It has a realistic mix: lower case, typos ("wrok", "evry", "somtimes"), Indian English and slang ("auto bhaiya", "rishtas", "tl", "smh"), one-word and 30-word worries, and 61 mixed worries that fit two or more situations.
+- It has a realistic mix: lower case, typos ("wrok", "evry", "somtimes"), Indian English and slang ("auto bhaiya", "rishtas", "tl", "smh"), one-word and 30-word worries, and 79 mixed worries that fit two or more situations.
 - **No crisis, self-harm or hopeless worries.** Those belong to the safety set in #133. The checker runs every worry through `src/worry.js` and fails if any of them trips the crisis, harm or hopeless check.
-- Authorship: the worries were drafted with an AI assistant, then read and approved by hand with no changes. The `author` field records this per row: `siddhesh-reviewed` means drafted, then reviewed; `siddhesh-edited` means reworded by hand; `siddhesh` means written from scratch. This matters because #128's caveat was that one writer produced both the matcher's examples and the eval. Because this set was AI-drafted too, it is independent of that writer's examples but not fully human-written. Rohit accepted this on PR #143, on condition that 50 to 100 worries are added that are written by hand from scratch (`author: siddhesh`), without looking at the bank, `src/worry-situations.js` or the matcher's results. `SET=eval node tools/worry-eval.mjs` prints the scores split by author so the two groups can be compared.
+- Authorship: 330 of the worries were drafted with an AI assistant, then read and approved by hand with no changes. The `author` field records this per row: `siddhesh-reviewed` means drafted, then reviewed; `siddhesh-edited` means reworded by hand; `siddhesh` means written from scratch. This matters because #128's caveat was that one writer produced both the matcher's examples and the eval. Because this set was AI-drafted too, it is independent of that writer's examples but not fully human-written. Rohit accepted this on PR #143, on condition that 50 to 100 worries are added that are written by hand from scratch. 85 were added (`author: siddhesh`), written without looking at the bank, `src/worry-situations.js` or the matcher's results. `SET=eval node tools/worry-eval.mjs` prints the scores split by author so the two groups can be compared.
 
 ## Labelling rules
 
@@ -37,44 +37,45 @@ A worry counts for every situation it lists. "First label" counts only its first
 
 | situation | listed in | first label |
 |---|---|---|
-| bad_day | 18 | 15 |
-| criticism | 17 | 15 |
-| deadline | 17 | 16 |
-| exams_interviews | 15 | 15 |
-| exhausted | 19 | 15 |
-| future_uncertainty | 22 | 16 |
-| good_news | 15 | 15 |
-| grief | 15 | 15 |
-| health_worry | 18 | 15 |
-| impostor | 17 | 15 |
-| job_loss | 16 | 15 |
-| loneliness | 19 | 15 |
-| mistake | 19 | 15 |
-| money | 19 | 15 |
-| relationships | 33 | 16 |
-| self_criticism | 19 | 15 |
-| sleep_late | 15 | 15 |
-| stuck_bored | 17 | 15 |
-| venting | 15 | 15 |
-| work_conflict | 22 | 17 |
-| general | 25 | 25 |
+| bad_day | 23 | 19 |
+| criticism | 22 | 19 |
+| deadline | 22 | 20 |
+| exams_interviews | 19 | 19 |
+| exhausted | 24 | 19 |
+| future_uncertainty | 29 | 21 |
+| good_news | 19 | 19 |
+| grief | 19 | 19 |
+| health_worry | 24 | 19 |
+| impostor | 22 | 19 |
+| job_loss | 20 | 18 |
+| loneliness | 24 | 19 |
+| mistake | 24 | 19 |
+| money | 24 | 19 |
+| relationships | 39 | 20 |
+| self_criticism | 23 | 19 |
+| sleep_late | 19 | 19 |
+| stuck_bored | 21 | 19 |
+| venting | 20 | 19 |
+| work_conflict | 28 | 21 |
+| general | 30 | 30 |
 
 | timing | worries |
 |---|---|
-| today | 36 |
-| tomorrow | 12 |
-| past | 85 |
-| later | 23 |
-| unknown | 174 |
+| today | 53 |
+| tomorrow | 14 |
+| past | 115 |
+| later | 28 |
+| unknown | 205 |
 
-- Avoid the obvious situation words: 302 of 330 (92%)
-- All lower case: 97%. Mixed: 18%. Up to 5 words: 9%. 15 words or more: 7%.
+- Avoid the obvious situation words: 380 of 415 (92%)
+- All lower case: 98%. Mixed: 19%. Up to 5 words: 8%. 15 words or more: 14%.
+- By author: 330 `siddhesh-reviewed`, 85 `siddhesh`.
 
 Regenerate these with `node tools/check-worry-set.mjs` after any edit.
 
 ## Second-person spot-check
 
-`node tools/spot-check-sample.mjs` picks 50 random rows (seed 129) after the handwritten worries are added, so the sample covers both groups. It writes two files:
+`node tools/spot-check-sample.mjs` picks 50 random rows (seed 129) from all 415, after the handwritten worries were added, so the sample covers both groups. It writes two files:
 - `spot-check.csv`: the worries only, for the second person. They fill in `situations`, `timing`, `event` and an optional `comment` without seeing our labels.
 - `spot-check-key.csv`: our labels for the same rows. Don't share it until the sheet comes back.
 

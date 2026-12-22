@@ -328,3 +328,88 @@
 {"text":"have to fire someone on my team tomorrow, first time doing it","situations":["work_conflict"],"timing":"tomorrow","event":null,"notes":"","author":"siddhesh-reviewed"}
 {"text":"my first day at the new school is tomorrow","situations":["future_uncertainty"],"timing":"tomorrow","event":null,"notes":"","author":"siddhesh-reviewed"}
 {"text":"parent teacher meeting tomorrow and his grades are bad","situations":["relationships"],"timing":"tomorrow","event":null,"notes":"","author":"siddhesh-reviewed"}
+{"text":"got till thursday to finish the entire deck and ive barely picked a template","situations":["deadline"],"timing":"later","event":null,"notes":"","author":"siddhesh"}
+{"text":"papa has been coughing all week and refuses to let me book a clinic appointment","situations":["health_worry","relationships"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"moved into a new pg and haven't had a real conversation with anyone in a week","situations":["loneliness"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"why do i always ruin good things for myself","situations":["self_criticism"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"finally cleared my ca inter after 3 attempts, im literally shaking!!","situations":["good_news"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"my flatmate keeps leaving wet towels on the sofa and acts shocked when i get annoyed","situations":["relationships","venting"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"eyes are stinging, shoulders are up to my ears, and its only wednesday afternoon","situations":["exhausted"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"accidentally hit reply-all to complain about the new policy to the whole department","situations":["mistake"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"just feel kinda blah today","situations":["general"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"mock viva went badly yesterday, i completely froze when he asked about methodology","situations":["exams_interviews","mistake"],"timing":"past","event":"exam","notes":"mixed","author":"siddhesh"}
+{"text":"a senior designer called my wireframe amateurish in front of the whole product pod","situations":["criticism","work_conflict"],"timing":"past","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"been staring at the ceiling fan since 1am and my alarm is set for 6","situations":["sleep_late"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my contract ends in three weeks and hr said there's no budget to extend it","situations":["job_loss","future_uncertainty"],"timing":"later","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"bro if one more person asks me \"quick call?\" at 6:55pm i am throwing my laptop out the window","situations":["venting","work_conflict"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"found his old reading glasses in the drawer today and just sat on the floor","situations":["grief"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"everyone in this conference room actually knows what they are talking about and im just nodding along","situations":["impostor"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"electricity bill came in double this month because of the ac and i have zero buffer left","situations":["money"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"been putting off cleaning my room for two weeks and now i cant even see the floor","situations":["stuck_bored"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"lease is up next month and i still cant decide if i should move back to pune or stay here","situations":["future_uncertainty"],"timing":"later","event":null,"notes":"","author":"siddhesh"}
+{"text":"no one on my team replies on slack until i tag the director","situations":["work_conflict"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"zipper broke on my jeans right as i stepped out, then the lift was out of order and i missed the 8:15 fast local","situations":["bad_day"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"transferred the rent money to the wrong upi id and the guy isnt answering","situations":["mistake","money"],"timing":"past","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"scrolling reels at 2:45am knowing damn well i have an 8am class","situations":["sleep_late"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my driving test is tomorrow morning and i still suck at parallel parking","situations":["exams_interviews"],"timing":"tomorrow","event":"exam","notes":"","author":"siddhesh"}
+{"text":"mom's knee replacement went super smoothly and she already took a few steps","situations":["good_news"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"bhai literally zero balance in my savings after that bike repair","situations":["money"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"my manager keeps scheduling 1-on-1s and then moving them 5 mins before they start","situations":["work_conflict"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"heavy chest for no real reason","situations":["general","health_worry"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"still catch myself reaching for my phone to text her funny memes before i remember","situations":["grief"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"running on fumes and two packets of biscuits today","situations":["exhausted"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"been sending out 15 applications a day for two months and nothing but automated rejections","situations":["job_loss","future_uncertainty"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"my editor said my writing sounds like a textbook and honestly ouch","situations":["criticism"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"nothing sounds fun anymore, even the shows i usually like feel boring","situations":["stuck_bored"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"got splashed by a cab, dropped my earphones in a puddle, and now my charger wont even work","situations":["bad_day"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"feel like my best friend only calls me when she needs a favour now","situations":["relationships","loneliness"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"got asked to lead the onboarding workshop and i barely know how half the tools work myself","situations":["impostor"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"landlord wants the signed lease back tonight and i havent even read the fine print","situations":["deadline"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my left eye has been twitching non stop for four days straight","situations":["health_worry"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"just paid 400 bucks for cold soggy biryani and i need to scream","situations":["venting"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"dont know if i should take the dubai offer or stay close to my parents","situations":["future_uncertainty","relationships"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"looked in the mirror before the party and just felt so gross about myself","situations":["self_criticism"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"surrounded by people in the metro every day and still feel completely invisible","situations":["loneliness"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"technical round is in an hour and my brain feels like static","situations":["exams_interviews"],"timing":"today","event":"interview","notes":"","author":"siddhesh"}
+{"text":"dropped my entire tiffin box on the office stairs smh","situations":["bad_day"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"emi bounces tomorrow if the freelance invoice doesnt clear today","situations":["money","deadline"],"timing":"today","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"quietest house in the world since we put maxi down last month","situations":["grief"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"everything feels a bit too loud right now","situations":["general"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my client replied \"is this the final draft?\" with a single raised eyebrow emoji","situations":["criticism"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"opened the doc to start writing and just stared at the blinking cursor for 45 mins","situations":["stuck_bored"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"left the geyser on all night and now the bathroom ceiling is dripping","situations":["mistake"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"coworker took my slide deck, changed the font, and presented it as his own idea","situations":["work_conflict"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"packin up my desk tomorrow after four years because they outsourced our department","situations":["job_loss"],"timing":"tomorrow","event":null,"notes":"","author":"siddhesh"}
+{"text":"got the keys to my first bike today, best feeling ever","situations":["good_news"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"me and my boyfriend havent actually talked properly in days, just passive aggressive texts","situations":["relationships"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"woke up at 4:15 with my heart racing for no reason at all","situations":["sleep_late","health_worry"],"timing":"past","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"my social battery died around 2pm and i still have a family dinner to get through","situations":["exhausted"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"been getting these weird dizzy spells whenever i stand up too fast lately","situations":["health_worry"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"why is traffic on western express highway always like this even at 11pm, im losing my mind","situations":["venting"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"pretty sure they hired me by mistake and the appraisal cycle is gonna expose me","situations":["impostor"],"timing":"later","event":null,"notes":"","author":"siddhesh"}
+{"text":"everyone else is buying flats and settling down while im still figuring out what i want next year to look like","situations":["future_uncertainty"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"submission portal locks at 11:59pm and my laptop decided to do a mandatory windows update at 11:30","situations":["deadline"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my phone hasn't buzzed with a single personal text since friday","situations":["loneliness"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"im honestly just terrible at everything i try","situations":["self_criticism"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"idk man, just not feeling like myself this week","situations":["general"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"the company froze all hiring so my final round just vanished into thin air","situations":["future_uncertainty","job_loss"],"timing":"past","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"haven't spoken to my younger sister since our argument on diwali","situations":["relationships"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"had to borrow 5k from my cousin just to cover groceries till the 1st","situations":["money"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"team lead snapped at me in front of the interns because the client changed the brief","situations":["work_conflict","criticism"],"timing":"past","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"aaj ka din hi kharab hai yaar, literally nothing is clicking","situations":["bad_day"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"cleaned out the cupboard and his sweaters still smell like that old spice aftershave","situations":["grief"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"came home from shift and just sat on the edge of the bed with my shoes still on for 40 mins","situations":["exhausted"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"have to give a 10 min speech at my cousins sangeet next week and i hate public speaking","situations":["exams_interviews"],"timing":"later","event":"presentation","notes":"","author":"siddhesh"}
+{"text":"my short film got accepted into the local indie fest!","situations":["good_news"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"forgot to hit save before closing the excel sheet and lost 3 hours of tallying","situations":["mistake"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"waiting for the blood work results to come back is eating me alive","situations":["health_worry"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"not looking for solutions honestly i just want to complain about how annoying today was","situations":["venting","bad_day"],"timing":"today","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"eyes are heavy but the second i turn off the lights my brain starts running marathons","situations":["sleep_late"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"i feel like a kid wearing my dads suit trying to act like a senior manager","situations":["impostor"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"every day is literally wake up, work, eat, scroll, sleep, repeat","situations":["stuck_bored"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"the grant application closes in 3 hours and my co-author is not picking up","situations":["deadline"],"timing":"today","event":null,"notes":"","author":"siddhesh"}
+{"text":"my hod took a red pen to my entire literature review and wrote \"redo from scratch\" on the front page","situations":["criticism"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"ate maggi alone in my room while everyone else went out for garba","situations":["loneliness"],"timing":"past","event":null,"notes":"","author":"siddhesh"}
+{"text":"everyone else picks this stuff up in a day and it takes me a whole week, im so slow","situations":["self_criticism","impostor"],"timing":"unknown","event":null,"notes":"mixed","author":"siddhesh"}
+{"text":"been thinking about switching out of finance completely but starting from zero at 29 is terrifying","situations":["future_uncertainty"],"timing":"unknown","event":null,"notes":"","author":"siddhesh"}
+{"text":"mind feels super foggy today","situations":["general","exhausted"],"timing":"today","event":null,"notes":"mixed","author":"siddhesh"}

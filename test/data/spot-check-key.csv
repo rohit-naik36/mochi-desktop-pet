@@ -1,0 +1,51 @@
+row,situations,timing,event,author
+3,"money relationships",past,,siddhesh-reviewed
+28,"sleep_late",today,,siddhesh-reviewed
+29,"sleep_late health_worry",unknown,,siddhesh-reviewed
+33,"grief",unknown,,siddhesh-reviewed
+48,"job_loss",past,,siddhesh-reviewed
+60,"job_loss",past,,siddhesh-reviewed
+69,"exhausted",unknown,,siddhesh-reviewed
+76,"impostor",unknown,,siddhesh-reviewed
+103,"mistake",past,,siddhesh-reviewed
+106,"criticism",past,,siddhesh-reviewed
+108,"criticism",past,,siddhesh-reviewed
+121,"deadline",today,,siddhesh-reviewed
+123,"deadline",later,,siddhesh-reviewed
+127,"deadline",today,,siddhesh-reviewed
+130,"deadline",tomorrow,,siddhesh-reviewed
+140,"exams_interviews",today,presentation,siddhesh-reviewed
+141,"exams_interviews",later,exam,siddhesh-reviewed
+152,"future_uncertainty",later,,siddhesh-reviewed
+172,"good_news",today,,siddhesh-reviewed
+175,"good_news",past,,siddhesh-reviewed
+183,"health_worry",unknown,,siddhesh-reviewed
+190,"health_worry",unknown,,siddhesh-reviewed
+195,"health_worry work_conflict",unknown,,siddhesh-reviewed
+196,"loneliness",unknown,,siddhesh-reviewed
+214,"relationships",past,,siddhesh-reviewed
+224,"relationships",unknown,,siddhesh-reviewed
+226,"self_criticism",unknown,,siddhesh-reviewed
+252,"stuck_bored",unknown,,siddhesh-reviewed
+259,"venting bad_day",today,,siddhesh-reviewed
+261,"venting",unknown,,siddhesh-reviewed
+278,"bad_day",today,,siddhesh-reviewed
+291,"work_conflict",unknown,,siddhesh-reviewed
+294,"work_conflict loneliness",unknown,,siddhesh-reviewed
+297,"sleep_late",unknown,,siddhesh-reviewed
+310,"general",unknown,,siddhesh-reviewed
+323,"general",unknown,,siddhesh-reviewed
+325,"general",unknown,,siddhesh-reviewed
+331,"deadline",later,,siddhesh
+339,"general",today,,siddhesh
+352,"mistake money",past,,siddhesh
+363,"stuck_bored",unknown,,siddhesh
+364,"bad_day",past,,siddhesh
+371,"self_criticism",past,,siddhesh
+376,"grief",past,,siddhesh
+379,"stuck_bored",past,,siddhesh
+386,"exhausted",today,,siddhesh
+391,"deadline",today,,siddhesh
+400,"grief",past,,siddhesh
+401,"exhausted",past,,siddhesh
+410,"deadline",today,,siddhesh
