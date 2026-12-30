@@ -9,34 +9,20 @@ Plan for the next four weeks. Draft only: nothing here publishes anything.
 - Product name is "Mochi". Wellbeing wording is about habits only, never health outcomes or therapy.
 - Posts follow `growth/linkedin/voice.md`. Every fact comes from the linked source.
 - Weekdays only, at most three LinkedIn posts a week, and nothing on 24 to 26 Dec.
-- Statuses: `ready`, `draft`, `to draft`, `blocked on #48`.
-- Next release is planned for 18 Dec. If it slips, the festive entries slip with it. If the festive pack has not shipped by 30 Dec, drop it. Do not post it after 2 Jan.
+- Statuses: `ready`, `draft`, `to draft`.
 
 ## 1. Mac post (first)
 
-Issue #109 (real-Mac install check) is closed and passed, so the Mac copy is unblocked. `growth/launch-kit/v0.17.0.md` still shows its gate as open. Before the Mac post goes out, tick that gate box and add the real download link, which is not in the repo yet. Do not invent one.
+Issue #109 (real-Mac install check) is closed and passed, so the Mac copy is unblocked. The live Mac download is on the website download page (`docs/download.html`, added in #118). It links the v0.17.0 dmg: `https://github.com/rohit-naik36/mochi-desktop-pet/releases/download/v0.17.0/Mochi-0.17.0-mac.dmg`. In the Mac post, link the website download page rather than the raw file.
 
 | Date | Channel | Source | Status |
 |---|---|---|---|
-| Tue 15 Dec | LinkedIn (autopilot), Post B: the Mac tour gestures | `growth/launch-kit/v0.17.0.md` section 3, Post B; #98, #93 | ready once the gate box is ticked and the link is added |
+| Tue 15 Dec | LinkedIn (autopilot), Post B: the Mac tour gestures | `growth/launch-kit/v0.17.0.md` section 3, Post B; #98, #93 | ready |
 | Wed 16 Dec | Community posts: owned by the CEO, tracked privately | n/a | n/a |
 | Thu 17 Dec | LinkedIn (autopilot), Post A: the worry replies that stopped mid-thought | `growth/launch-kit/v0.17.0.md` section 3, Post A; #101, #106 | ready |
-| Thu 17 Dec | GitHub release notes for v0.17.0: add the Mac "What's new" text | `growth/launch-kit/v0.17.0.md` section 4 (Mac) | ready once the gate box is ticked |
+| Thu 17 Dec | GitHub release notes for v0.17.0: add the Mac "What's new" text | `growth/launch-kit/v0.17.0.md` section 4 (Mac) | ready |
 
-## 2. Festive pack (only after #48 ships)
-
-#48 is still open. Every entry below is blocked on #48 until it is merged and released. Then re-check the app claims against what #48 actually ships and tick the checklist in `growth/launch-kit/festive-pack.md`. Cut any claim the app does not make.
-
-The website half is already live: #71, `docs/assets/js/festive.js`. It is not blocked and needs no post.
-
-| Date | Channel | Source | Status |
-|---|---|---|---|
-| Fri 18 Dec (planned release day) | Microsoft Store "What's new" and website changelog entry | `growth/launch-kit/festive-pack.md` sections 4 and 6; #48 | blocked on #48 |
-| Tue 22 Dec | LinkedIn (autopilot), Draft A: the small accessory | `growth/launch-kit/festive-pack.md` section 3, Draft A; #107, #48 | blocked on #48 |
-| Wed 23 Dec | LinkedIn (autopilot), Draft B: festive mode with no network | `growth/launch-kit/festive-pack.md` section 3, Draft B; #107, #48 | blocked on #48 |
-| Wed 30 Dec | LinkedIn (autopilot), Draft C: the off switch | `growth/launch-kit/festive-pack.md` section 3, Draft C; #107, #48 | blocked on #48 |
-
-## 3. Build-in-public posts
+## 2. Build-in-public posts
 
 These fill the open slots. Each one is a topic with its source and is not drafted yet. The content writer drafts each to the voice guide, using only what is in the source. Topics come from work that has already shipped in a release. Merged work that is not in a release yet is left out.
 
@@ -49,11 +35,15 @@ These fill the open slots. Each one is a topic with its source and is not drafte
 ## Week by week
 
 - Week of 14 Dec: Mac post (Tue), worry-replies post (Thu), and the release on Fri 18 Dec. Community posts are owned by the CEO and tracked privately.
-- Week of 21 Dec: a build-in-public post (Mon), then festive Drafts A and B (Tue, Wed), if #48 has shipped. That is three LinkedIn posts at most. Holiday pause Thu 24 to Sat 26 Dec.
-- Week of 28 Dec: one build-in-public post (Tue), festive Draft C (Wed).
+- Week of 21 Dec: one build-in-public post (Mon). Holiday pause Thu 24 to Sat 26 Dec.
+- Week of 28 Dec: one build-in-public post (Tue).
 - 4 Jan: one build-in-public post. Then plan the next four weeks.
+
+## Seasonal backlog
+
+The festive pack app half (#48) did not ship, so Drafts A to C and the 18 Dec Store entry are off the calendar. They stay in `growth/launch-kit/festive-pack.md`. Never post them after 2 Jan. If they come back next season, re-check every app claim against what actually ships first. The website half (#71) is live and needs no post.
 
 ## Not planned
 
-- Release notes for the 18 Dec release other than the festive pack: add them after the release PR lists what is in it.
+- Release notes for the 18 Dec release: add them after the release PR lists what is in it.
 - Anything from `growth/launch-kit/` that makes a claim not in the repo.
