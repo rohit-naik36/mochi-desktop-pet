@@ -27,6 +27,29 @@
     return `${String(intro).trim()} ${String(text).trim()}`.trim();
   }
 
-  root.PetRules = { shouldStayStill, questionActions, questionLine, STILL_AFTER_MS };
+  // One wander step (every 30ms). win: where the window is now; workArea: the
+  // display's work area when the walk started; dir: -1 left, 1 right; vy:
+  // vertical drift. Returns the new x, y, dir and vy, and moved: false when
+  // Mochi only turned this step.
+  //
+  // It turns back only when heading further out. The window may legitimately
+  // sit past the wander limits (dropped at a screen edge, over the Dock or
+  // taskbar, restored after a display change). Turning whenever it is out
+  // flipped Mochi left/right on every step without moving, a rapid mirror
+  // flicker that lasted the whole walk.
+  const WANDER_SLACK = 30;
+  function wanderStep(win, workArea, dir, vy, speed) {
+    const nextX = win.x + dir * speed;
+    const nextY = win.y + vy;
+    const outLeft = nextX < workArea.x - WANDER_SLACK && dir < 0;
+    const outRight = nextX + win.width > workArea.x + workArea.width + WANDER_SLACK && dir > 0;
+    if (outLeft || outRight) return { x: win.x, y: win.y, dir: -dir, vy, moved: false };
+    if (nextY < workArea.y - WANDER_SLACK && vy < 0) return { x: win.x, y: win.y, dir, vy: -vy, moved: false };
+    // Over the taskbar or Dock: drift along it.
+    if (nextY + win.height > workArea.y + workArea.height && vy > 0) return { x: win.x, y: win.y, dir, vy: 0, moved: false };
+    return { x: nextX, y: nextY, dir, vy, moved: true };
+  }
+
+  root.PetRules = { shouldStayStill, questionActions, questionLine, wanderStep, STILL_AFTER_MS };
   if (typeof module !== 'undefined') module.exports = root.PetRules;
 })(typeof window !== 'undefined' ? window : globalThis);

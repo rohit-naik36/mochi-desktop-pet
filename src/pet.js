@@ -327,6 +327,14 @@ function hushed() { return onCall || quietUntil > Date.now(); }
 
 // Near the top of the screen the buddy is drawn on top and the bubble below.
 window.pet.onFlip((f) => document.body.classList.toggle('flip', !!f));
+// Next to a screen edge part of the window is off screen: move the bubble in
+// so all of it shows, with its tail still pointing at the buddy.
+window.pet.onClip((c) => {
+  const b = window.Placement.bubbleInsets(c && c.left, c && c.right, window.innerWidth);
+  bubble.style.left = b.left + 'px';
+  bubble.style.right = b.right + 'px';
+  bubble.style.setProperty('--tail-x', b.tail + 'px');
+});
 
 window.pet.onQuiet((q) => {
   const was = onCall;
@@ -833,21 +841,13 @@ const stayStill = () => window.PetRules.shouldStayStill({ bubbleSticky, pointerO
 
 function walkStep() {
   if (!bounds) return;
-  const speed = pace().speed;
   const { win, workArea } = bounds;
-  const nextX = win.x + dir * speed;
-  const nextY = win.y + vy;
-  if (nextX < workArea.x - 30 || nextX + win.width > workArea.x + workArea.width + 30) {
-    dir = -dir;
-    petEl.classList.toggle('facing-left', dir < 0);
-    return;
-  }
-  if (nextY < workArea.y - 30 || nextY + win.height > workArea.y + workArea.height) {
-    vy = -vy;
-    return;
-  }
-  win.x = nextX;
-  win.y = nextY;
+  const s = window.PetRules.wanderStep(win, workArea, dir, vy, pace().speed);
+  if (s.dir !== dir) petEl.classList.toggle('facing-left', s.dir < 0);
+  dir = s.dir; vy = s.vy;
+  if (!s.moved) return;
+  win.x = s.x;
+  win.y = s.y;
   window.pet.moveTo(win.x, win.y);
 }
 
