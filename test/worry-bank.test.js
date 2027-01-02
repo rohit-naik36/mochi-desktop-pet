@@ -42,7 +42,8 @@ test('situations are recognised from the worry', () => {
   assert.strictEqual(Bank.situationFor("I'll finish later, the deadline is close", 'deadline'), 'deadline');
   assert.strictEqual(Bank.situationFor('rent is due and I have no money', 'money'), 'money');
   assert.strictEqual(Bank.situationFor('whatever', 'good'), 'good_news');
-  assert.strictEqual(Bank.situationFor('meh', null), 'bad_day');
+  assert.strictEqual(Bank.situationFor('meh', null), 'general'); // nothing to go on: general lines, not "rough day"
+  assert.strictEqual(Bank.situationFor('I had such a rough day', null), 'bad_day');
 });
 
 test("the reply is the chosen buddy's own line, and heavy worries get a heavy line", () => {
@@ -53,7 +54,9 @@ test("the reply is the chosen buddy's own line, and heavy worries get a heavy li
     assert.strictEqual(b.intensity, 'heavy');
     assert.ok(!b.text.includes('{n}'));
   }
-  assert.strictEqual(Bank.reply({ skin: 'unknown', text: 'meh', topic: null }).situation, 'bad_day'); // falls back to Mochi
+  const fallback = Bank.reply({ skin: 'unknown', text: 'rough day', topic: null }); // falls back to Mochi
+  assert.strictEqual(fallback.situation, 'bad_day');
+  assert.ok(Data.smoke.bad_day.everyday.some(([t]) => fallback.text.startsWith(t.replace(/\{n\}/g, ''))));
 });
 
 test('worry.js uses the bank for English worries and keeps one question at most', () => {
