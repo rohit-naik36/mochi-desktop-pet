@@ -470,14 +470,63 @@
       : new RegExp(`[^a-z]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z]`).test(t)));
   }
 
+  // A good-news word isn't always good news: "a client passed suddenly", "my ex got engaged".
+  // Cheering at a loss hurts far more than missing a party, so when in doubt Mochi doesn't cheer.
+  const plain = (text) => String(text).toLowerCase().replace(/[’']/g, "'");
+  const EXAM = /\b(exams?|tests?|driving|licen[cs]e|quiz|finals|midterms?|viva|boards|papers?|interview|course|semester|grades?|marks|results?|certification)\b/;
+  const JOY = /\b(happy|thrilled|proud|excited|yay|woohoo|(good|great|amazing) news|best day|over the moon|can't believe it)\b/;
+
+  // Someone died. Any "passed" with a death word after it, or a person or pet who "passed" with nothing passed.
+  const DIED = /\bpassed\s+((so|very|really|quite|just)\s+)?(suddenly|unexpectedly|peacefully|too (soon|young|early)|in (his|her|their|its) sleep|from (cancer|covid|a (stroke|heart attack)|an? (long )?illness))\b/;
+  const SOMEONE_PASSED = /\b(mum|mom|mother|dad|father|papa|parents?|uncle|aunt|auntie|aunty|grand\w*|gran|nana|nani|dada|dadi|brother|sister|sibling|in[- ]laws?|relative|family member|friend|wife|husband|partner|son|daughter|baby|child|cousin|niece|nephew|colleague|coworker|co-worker|boss|manager|mentor|teacher|client|patient|neighbou?r|dog|cat|puppy|kitten|pet|someone|girl|guy|boy|man|woman|he|she|they)(\s+(of|from|at|in|i|we|who)\b[^.,;!?]{0,30}?)?\s+((has|have|had|just|recently|sadly)\s+)*passed\b(?!\s+(my|the|his|her|their|our|an?|all|it|me|us|him|them|out|by|up|off|around|through|with|every\w*|\w*exam|over(?! the (weekend|holidays|summer|winter))|on(?! (mon|tues|wednes|thurs|fri|satur|sun)day| (christmas|new year|my (shift|birthday))))\b)/;
+  const I_PASSED = /\b(i|we)('ve| have)?\s+(\w+\s+)?passed\b/;
+  function isLoss(text) {
+    const t = plain(text);
+    if (DIED.test(t)) return !I_PASSED.test(t);
+    return SOMEONE_PASSED.test(t) && !I_PASSED.test(t) && !EXAM.test(t) && !JOY.test(t)
+      && !(/!/.test(t) && /\b(son|daughter|child|niece|nephew|students?)\b/.test(t)); // "my daughter passed!" is an exam
+  }
+
+  // Good-news words in a sense that isn't a win: "made it worse", "passed over", "selected for redundancy".
+  const NOT_A_WIN = /\bmade it (\w+ )?(worse|weird|awkward|clear|obvious|harder|about|sound|seem|look|feel|to work|up)\b|\bdid it (again|have|happen|hurt|matter|(all )?wrong|cost)\b|\b(why|how|when|what|where|who) did it\b|\bpassed (over|on|by|up|off|around|me|us|him|her|them|someone)\b|\bcleared (out )?(my|the) (desk|locker|room|things)\b|\blaunched (into|at)\b|\bshipped (off|a bug)\b|\bwon nothing\b|\b(selected|shortlisted) for (redundancy|layoffs?)\b|\b(offer|job|promotion|visa|admission)( letter)? (\w+ ){0,2}(withdrawn|rescinded|revoked|cancell?ed|taken away|fell through)\b/;
+  // Someone else's win, told in the worry box: an ex, a colleague, "everyone". Friends and family still get a party.
+  const THEIR_WIN = /\b(ex|ex-?(wife|husband|boyfriend|girlfriend|partner)|every ?one|every ?body|(all|most) (of )?my friends|some ?one else|some ?body else|others|other (people|person|guy|girl|candidates?|team)|new (guy|girl|hire|person)|(coworker|co-worker|colleague|team ?mate|classmate|batchmate|junior|rival|boss|manager)s?|he|she|they)\b((?!\b(i|we|me|us)\b)[^.,;!?]){0,40}\b(promoted|promotion|selected|shortlisted|hired|placed|offer|the job|a job|raise|hike|passed|cleared|aced|won|topped|graduated|engaged|married|accepted|admission|first|finished|completed|launched|shipped|did it|made it)\b(?!\s+(me|us|my|our)\b)/;
+  // Whose news it is, from the words before it: "I", "my sister", "our team", or nobody named ("passed my test!").
+  const TO_US = /\b(selected|shortlisted|promoted|accepted|hired|placed) (me|us|my|our)\b/;
+  const OURS = /\b(i|we|me|us|my|our)\b|\bteam\b|^\W*((so|and|finally|just|got|today|actually|omg|guess what)\W+)*$/;
+
+  // A win with a sting: left behind, a fraud, "...but I am exhausted", "...and we fight every day".
+  const SOUR = /\b((except|instead of|over|unlike|without|but|than) me|not me|(i|i'd) (really )?(wanted|deserved)|both applied|should have been me|jealous|envious|envy|left behind|falling behind|still (single|stuck|unemployed|jobless|waiting|searching|looking)|guilty|ashamed|awful|terrible|horrible|miserable|devastated|gutted|upset|hate|exhausted|overwhelmed|stressed|anxious|terrified|dread(ing)?|panick?(ing|ed)?|regret(ting)?|fraud|impostor|imposter|fluke|got lucky|by (luck|mistake|accident)|(was|is|feels like) (a mistake|an accident)|pretending|faking|found out|out of my depth|wrong person|no (idea|clue)|don't (deserve|belong|know|think|feel)|can't (enjoy|cope|stop|sleep|breathe|handle)|feel(ing)? (nothing|bad|sick|lost|invisible|like a failure|like crap|worthless|useless|weird|flat)|laid off|got fired|funeral|breakup)\b/;
+  const TURN = /\b(but|though|however)\b|\b(and|then)\b.*\b(no|nobody|nothing|nowhere|broke|broken|bugs?|fight(ing)?|gone|cancell?ed|brutal|have to leave)\b/;
+
+  // What good-news words in a text really mean: 'good', 'low' (a win that stings), or null (not our win at all).
+  function goodNews(text) {
+    let t = plain(text);
+    // "I was so stressed but I passed": what comes after the "but" decides, when the news is there.
+    const tail = t.split(/\b(?:but|though|however)\b/).pop();
+    if (!/^\s*me\b/.test(tail) && hits(tail, FEEL_WORDS.good)) t = tail;
+    if (SOUR.test(t) || TURN.test(t)) return 'low';
+    if (/\bmy ex\b/.test(t)) return null;
+    if (/\bpassed (his|her|their|my|the|all)\b/.test(t) && EXAM.test(t)) return 'good'; // "she passed her driving test"
+    if (NOT_A_WIN.test(t)) return null;
+    if (detectLang(text, 'en') !== 'en') return 'good'; // whose news it is, below, is English only
+    if (JOY.test(t)) return 'good';
+    if (THEIR_WIN.test(t)) return null;
+    if (t.includes('!')) return 'good';
+    t = ` ${t} `;
+    const at = Math.min(...FEEL_WORDS.good.map((w) => t.search(new RegExp(`[^a-z]${w}[^a-z]`))).filter((i) => i >= 0));
+    return TO_US.test(t) || OURS.test(t.slice(0, at + 1).split(/[.,;!?]/).pop()) ? 'good' : null;
+  }
+
   function feeling(text) {
     if (hits(text, FEEL_WORDS.hopeless)) return 'hopeless';
     const t = text.toLowerCase();
     if (hits(text, FEEL_WORDS.good) && !NOT_YET.test(t)) {
       if (LETDOWN.test(t)) return 'low';
-      if (!hits(text, FEEL_WORDS.low)) return 'good';
+      const news = hits(text, FEEL_WORDS.low) || isLoss(text) ? 'low' : goodNews(text);
+      if (news) return news;
     }
-    if (hits(text, FEEL_WORDS.low)) return 'low';
+    if (hits(text, FEEL_WORDS.low) || isLoss(text)) return 'low';
     return null;
   }
 
@@ -629,7 +678,7 @@
       }
       const heavyLow = intensity(text) >= 2;
       const r = { topic: 'low', lang, gentle: true, opener: '', reflect: fill(pick(F.reflects)), comfort: fill(pick(F.comfort)), step: fill(heavyLow ? F.lasting : pick(F.steps)), ask: fill(pick(F.asks)), followups: ['breathe', 'another', 'thanks'] };
-      const b = fromBank(lang, skin, text, 'low', heavyLow, (name || '').trim());
+      const b = fromBank(lang, skin, text, isLoss(text) ? 'grief' : 'low', heavyLow, (name || '').trim());
       if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow ? r.step : '', ask: '', bank: b.situation }); // heavyLow keeps its 'talk to someone' note
       return r;
     }
