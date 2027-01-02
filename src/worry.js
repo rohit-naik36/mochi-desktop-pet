@@ -470,9 +470,13 @@
       : new RegExp(`[^a-z]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z]`).test(t)));
   }
 
+  // "my uncle passed this morning": someone died, not an exam passed.
+  const LOSS = /\b(mum|mom|mother|dad|father|papa|uncle|aunt|auntie|grand\w*|nana|nani|dada|dadi|brother|sister|friend|wife|husband|partner|son|daughter|cousin|colleague|teacher|neighbou?r|dog|cat|pet|he|she|they)\s+(has\s+|have\s+|just\s+)?passed\b(?!\s+(my|the|his|her|their|an?|all|it)\b)/;
+
   function feeling(text) {
     if (hits(text, FEEL_WORDS.hopeless)) return 'hopeless';
     const t = text.toLowerCase();
+    if (LOSS.test(t)) return 'low';
     if (hits(text, FEEL_WORDS.good) && !NOT_YET.test(t)) {
       if (LETDOWN.test(t)) return 'low';
       if (!hits(text, FEEL_WORDS.low)) return 'good';
@@ -597,12 +601,20 @@
   }
 
   // The buddy's written reply from the response bank (worry-bank.js), for English worries only.
+  // ranked: bank lines ranked by meaning (worry-embed.js, smart matching), when ready.
+  let ranked = null;
   function fromBank(lang, skin, text, topic, heavy, name) {
     if (lang !== 'en' || !skin || !root.WorryBank) return null;
-    try { return root.WorryBank.reply({ skin, text, topic, heavy, name }); } catch { return null; }
+    try { return root.WorryBank.reply({ skin, text, topic, heavy, name, ranked, hour: new Date().getHours() }); } catch { return null; }
   }
 
-  function respond(text, name, prefLang = 'en', gender = null, skin = null) {
+  // extra.ranked: see fromBank.
+  function respond(text, name, prefLang = 'en', gender = null, skin = null, extra = {}) {
+    ranked = (extra && extra.ranked) || null;
+    try { return answer(text, name, prefLang, gender, skin); } finally { ranked = null; }
+  }
+
+  function answer(text, name, prefLang, gender, skin) {
     const detected = detectLang(text, prefLang);
     const otherScript = detected === 'other';
     const lang = otherScript ? prefLang : detected;
@@ -624,13 +636,13 @@
       if (feel === 'good') {
         const r = { topic: 'good', lang, celebrate: true, opener: pick(F.openers), reflect: fill(pick(F.reflects)).replace('{q}', shorten(text)), comfort: fill(pick(F.comfort)), step: fill(pick(F.steps)), ask: fill(pick(F.asks)), followups: ['jar', 'another', 'thanks'] };
         const b = fromBank(lang, skin, text, 'good', false, (name || '').trim());
-        if (b) Object.assign(r, { comfort: b.text, ask: b.endsWithStep ? '' : r.ask, bank: b.situation });
+        if (b) Object.assign(r, { comfort: b.text, ask: b.endsWithStep ? '' : r.ask, bank: b.situation, smart: !!b.smart });
         return r;
       }
       const heavyLow = intensity(text) >= 2;
       const r = { topic: 'low', lang, gentle: true, opener: '', reflect: fill(pick(F.reflects)), comfort: fill(pick(F.comfort)), step: fill(heavyLow ? F.lasting : pick(F.steps)), ask: fill(pick(F.asks)), followups: ['breathe', 'another', 'thanks'] };
       const b = fromBank(lang, skin, text, 'low', heavyLow, (name || '').trim());
-      if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow ? r.step : '', ask: '', bank: b.situation }); // heavyLow keeps its 'talk to someone' note
+      if (b) Object.assign(r, { reflect: '', comfort: b.text, step: heavyLow ? r.step : '', ask: '', bank: b.situation, smart: !!b.smart }); // heavyLow keeps its 'talk to someone' note
       return r;
     }
     const id = topic ? topic.id : 'general';
@@ -664,7 +676,7 @@
         gentle: gentle || r.gentle,
         followups: gentle ? ['breathe', 'another', 'thanks'] : r.followups,
         ask: '',
-        bank: b.situation,
+        bank: b.situation, smart: !!b.smart,
       });
     }
     return r;

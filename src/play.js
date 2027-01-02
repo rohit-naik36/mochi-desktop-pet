@@ -636,6 +636,9 @@ function Worry() {
     const tr = text.getBoundingClientRect();
     const r = window.WorryEater.respond(words, S.userName, S.lang || 'en', S.petGender, S.skin || 'smoke');
     window.play.insight('worry', r.topic); // the theme only, never the words
+    // Smart matching (prototype): while Mochi eats, the model on this computer ranks the bank's
+    // lines by meaning, and the bank picks again with that. If it isn't ready, this reply stands.
+    const smartAsk = r.bank && window.play.worryMatch ? window.play.worryMatch(words).catch(() => null) : null;
     withCompany(r);
     r.text = words;
     if (r.celebrate) return celebrate(r, tr);
@@ -666,6 +669,11 @@ function Worry() {
     const total = 1500 + Math.min(words.length, 280) * 16;
     setTimeout(() => tone(220, 0.25, 'sine', 0.06, 0.6), total - 200);
     setTimeout(async () => {
+      const ranked = smartAsk && await smartAsk;
+      if (ranked) {
+        const again = window.WorryEater.respond(words, S.userName, S.lang || 'en', S.petGender, S.skin || 'smoke', { ranked });
+        if (again.bank && again.smart) for (const k of ['opener', 'reflect', 'comfort', 'step', 'ask', 'gentle', 'followups', 'bank', 'smart']) r[k] = again[k];
+      }
       const ai = aiAsk && await aiAsk;
       if (ai) Object.assign(r, { comfort: ai.comfort, step: ai.step, ai: true });
       // Swearing about a situation is just venting: acknowledge the feeling.
