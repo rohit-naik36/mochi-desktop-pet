@@ -102,8 +102,10 @@ body[data-skin="cinder"] .speck { animation-name: ember; animation-duration: 2.6
 #pet.happy #eyes-closed, #pet.eat #eyes-closed { display: none; }
 #pet.eat #mouth, #pet.talk #mouth { display: none; }
 #pet.eat #mouth-open, #pet.talk #mouth-open { display: inline; }
-#pet.sad #smoke-body { opacity: .75; }
-#pet.sad .eye ellipse { opacity: .6; }
+/* Low happiness: droopy, dimmer eyes. The body stays solid; only a call or
+   silent mode (body.hushed below) makes the buddy see-through. */
+#pet.sad .eye { transform: translateY(1.5px) scaleY(.72); transform-box: fill-box; transform-origin: center; }
+#pet.sad .eye ellipse { filter: brightness(.82); }
 
 /* idle: gentle breathing */
 #pet.idle #body-group, #pet.talk #body-group { animation: breathe 3s ease-in-out infinite; transform-origin: 60px 56px; }
