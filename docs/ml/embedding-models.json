@@ -1,0 +1,8 @@
+[
+  { "id": "bge-small-q8", "name": "bge-small-en-v1.5 Q8_0 (current)", "repo": "CompendiumLabs/bge-small-en-v1.5-gguf", "file": "bge-small-en-v1.5-q8_0.gguf", "base": "BAAI/bge-small-en-v1.5", "licence": "MIT" },
+  { "id": "bge-small-q4", "name": "bge-small-en-v1.5 Q4_K_M", "repo": "CompendiumLabs/bge-small-en-v1.5-gguf", "file": "bge-small-en-v1.5-q4_k_m.gguf", "base": "BAAI/bge-small-en-v1.5", "licence": "MIT" },
+  { "id": "minilm-q8", "name": "all-MiniLM-L6-v2 Q8_0", "repo": "second-state/All-MiniLM-L6-v2-Embedding-GGUF", "file": "all-MiniLM-L6-v2-Q8_0.gguf", "base": "sentence-transformers/all-MiniLM-L6-v2", "licence": "Apache-2.0" },
+  { "id": "minilm-q4", "name": "all-MiniLM-L6-v2 Q4_K_M", "repo": "second-state/All-MiniLM-L6-v2-Embedding-GGUF", "file": "all-MiniLM-L6-v2-Q4_K_M.gguf", "base": "sentence-transformers/all-MiniLM-L6-v2", "licence": "Apache-2.0" },
+  { "id": "gte-small-q8", "name": "gte-small Q8_0", "repo": "ggml-org/gte-small-Q8_0-GGUF", "file": "gte-small-q8_0.gguf", "base": "thenlper/gte-small", "licence": "MIT" },
+  { "id": "me5-small-q8", "name": "multilingual-e5-small Q8_0", "repo": "TwinSunsLLC/multilingual-e5-small-gguf", "file": "multilingual-e5-small-q8_0.gguf", "base": "intfloat/multilingual-e5-small", "licence": "MIT", "prefix": "query: " }
+]
