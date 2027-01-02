@@ -9,6 +9,7 @@
 import fs from 'fs';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
+import { prefixed } from './prefixed-embedder.mjs';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -128,7 +129,9 @@ const now = () => Number(process.hrtime.bigint() / 1000n) / 1000;
 const pct = (n, d) => `${Math.round((100 * n) / d)}%`;
 
 const t0 = now();
-const smart = Embed.create({ modelPath, modelId: cfg.embedder.id, vectorFiles: [vecPath], data });
+// EMBED_PREFIX="query: ": for models that expect a prefix on every text (#131).
+const embedder = await prefixed(modelPath, process.env.EMBED_PREFIX);
+const smart = Embed.create({ modelPath, modelId: cfg.embedder.id, vectorFiles: [vecPath], data, embedder });
 for (const s of SKINS) await smart.warm(s);
 const loadMs = now() - t0;
 const judge = judgePath ? Embed.create({ modelPath: judgePath, modelId: cfg.embedder.id, vectorFiles: [judgeVec], data }) : null;
