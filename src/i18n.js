@@ -1006,6 +1006,7 @@
         eyes: ['Hehe, you clicked Done but your eyes kept working 😄 Next time, 20 seconds looking far away?', 'Caught you! 👀 Eye rest means looking away from the screen, even for 20 seconds.'],
         water: ["Did the water actually happen{n}? 😄 I didn't see you leave. Sip some now?", 'Sneaky! 💧 Clicking Done is not the same as drinking water.'],
         stretch: ["You said Done, but you never left the keyboard 😄 One real stretch? I'll wait.", 'Hmm, that was a very still stretch 🙆 Stand up for one minute?'],
+        focus: ["Caught you{n} 👀 That doesn't look like the task. Back to it?", 'Sneaky! 😄 The focus timer is still running. Finish strong, then play.'],
       },
     },
     hi: {
@@ -1026,6 +1027,7 @@
         eyes: ['हेहे, Done दबाया पर आँखें काम करती रहीं 😄 अगली बार 20 सेकंड दूर देखना?'],
         water: ['पानी सच में पिया{n}? 😄 मैंने तुम्हें उठते नहीं देखा।'],
         stretch: ['Done तो कहा, पर कीबोर्ड छोड़ा ही नहीं 😄 एक सच्चा स्ट्रेच?'],
+        focus: ['पकड़ लिया{n} 👀 ये तो काम नहीं लग रहा। वापस फ़ोकस करें?'],
       },
     },
     hinglish: {
@@ -1046,6 +1048,7 @@
         eyes: ['Hehe, Done dabaya par aankhen kaam karti rahi 😄 Next time 20 second door dekhna?'],
         water: ['Paani sach mein piya{n}? 😄 Maine tumhe uthte nahi dekha.'],
         stretch: ['Done toh bola, par keyboard chhoda hi nahi 😄 Ek sachcha stretch?'],
+        focus: ['Pakad liya{n} 👀 Ye toh kaam nahi lag raha. Wapas focus karein?'],
       },
     },
   };
@@ -1090,7 +1093,7 @@
       menu: {
         noticeApps: "👀 Notice which app I'm in",
         noticeAppsAsk: "Let {pet} notice which app you're in?",
-        noticeAppsDetail: "After a long stretch in the same app, like Excel or VS Code, {pet} will say something funny and remind you to take a break. Only the app's name is checked, never window titles, websites or what's on your screen. Nothing is saved or sent anywhere.",
+        noticeAppsDetail: "After a long stretch in the same app, like Excel or VS Code, {pet} will say something funny and remind you to take a break. In focus time, {pet} will also catch you if you slip into a game or video app. Only the app's name is checked, never window titles, websites or what's on your screen. Nothing is saved or sent anywhere.",
         noticeAppsYes: 'Yes, turn it on', noticeAppsNo: 'Not now',
       },
       apps: {
@@ -1108,7 +1111,7 @@
       menu: {
         noticeApps: '👀 कौन सा ऐप खुला है, ये देखो',
         noticeAppsAsk: '{pet} को देखने दें कि आप कौन सा ऐप चला रहे हैं?',
-        noticeAppsDetail: 'एक ही ऐप (जैसे Excel या VS Code) में बहुत देर रहने पर {pet} कुछ मज़ेदार कहेगा और ब्रेक याद दिलाएगा। सिर्फ़ ऐप का नाम देखा जाता है, विंडो का टाइटल, वेबसाइट या स्क्रीन पर क्या है, कभी नहीं। कुछ भी सेव या कहीं भेजा नहीं जाता।',
+        noticeAppsDetail: 'एक ही ऐप (जैसे Excel या VS Code) में बहुत देर रहने पर {pet} कुछ मज़ेदार कहेगा और ब्रेक याद दिलाएगा। फ़ोकस टाइम में गेम या वीडियो ऐप खोलने पर भी ध्यान दिया जाएगा। सिर्फ़ ऐप का नाम देखा जाता है, विंडो का टाइटल, वेबसाइट या स्क्रीन पर क्या है, कभी नहीं। कुछ भी सेव या कहीं भेजा नहीं जाता।',
         noticeAppsYes: 'हाँ, चालू करो', noticeAppsNo: 'अभी नहीं',
       },
       apps: {
@@ -1126,7 +1129,7 @@
       menu: {
         noticeApps: '👀 Kaunsa app khula hai, ye dekho',
         noticeAppsAsk: '{pet} ko dekhne dein ki aap kaunsa app chala rahe ho?',
-        noticeAppsDetail: 'Ek hi app (jaise Excel ya VS Code) mein bahut der rehne par {pet} kuch funny bolega aur break yaad dilayega. Sirf app ka naam dekha jata hai, window title, website ya screen pe kya hai, kabhi nahi. Kuch bhi save ya kahin bheja nahi jata.',
+        noticeAppsDetail: 'Ek hi app (jaise Excel ya VS Code) mein bahut der rehne par {pet} kuch funny bolega aur break yaad dilayega. Focus time mein game ya video app kholne pe bhi dhyaan diya jayega. Sirf app ka naam dekha jata hai, window title, website ya screen pe kya hai, kabhi nahi. Kuch bhi save ya kahin bheja nahi jata.',
         noticeAppsYes: 'Haan, on karo', noticeAppsNo: 'Abhi nahi',
       },
       apps: {
