@@ -327,6 +327,14 @@ function hushed() { return onCall || quietUntil > Date.now(); }
 
 // Near the top of the screen the buddy is drawn on top and the bubble below.
 window.pet.onFlip((f) => document.body.classList.toggle('flip', !!f));
+// Next to a screen edge part of the window is off screen: move the bubble in
+// so all of it shows, with its tail still pointing at the buddy.
+window.pet.onClip((c) => {
+  const b = window.Placement.bubbleInsets(c && c.left, c && c.right, window.innerWidth);
+  bubble.style.left = b.left + 'px';
+  bubble.style.right = b.right + 'px';
+  bubble.style.setProperty('--tail-x', b.tail + 'px');
+});
 
 window.pet.onQuiet((q) => {
   const was = onCall;
@@ -837,15 +845,19 @@ function walkStep() {
   const { win, workArea } = bounds;
   const nextX = win.x + dir * speed;
   const nextY = win.y + vy;
-  if (nextX < workArea.x - 30 || nextX + win.width > workArea.x + workArea.width + 30) {
+  // Turn back only when heading further out: dropped near an edge or over the
+  // taskbar it drifts back in instead of flickering in place.
+  const outLeft = nextX < workArea.x - 30 && dir < 0;
+  const outRight = nextX + win.width > workArea.x + workArea.width + 30 && dir > 0;
+  if (outLeft || outRight) {
     dir = -dir;
     petEl.classList.toggle('facing-left', dir < 0);
     return;
   }
-  if (nextY < workArea.y - 30 || nextY + win.height > workArea.y + workArea.height) {
-    vy = -vy;
-    return;
-  }
+  const outTop = nextY < workArea.y - 30 && vy < 0;
+  const outBottom = nextY + win.height > workArea.y + workArea.height && vy > 0;
+  if (outTop) { vy = -vy; return; }
+  if (outBottom) { vy = 0; return; } // over the taskbar or Dock: drift along it
   win.x = nextX;
   win.y = nextY;
   window.pet.moveTo(win.x, win.y);
