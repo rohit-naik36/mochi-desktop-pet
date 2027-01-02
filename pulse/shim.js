@@ -38,7 +38,7 @@
   }
 
   window.dash = {
-    colors: ['#4f7cff', '#ff8a3d', '#8b5cf6', '#14a3a3', '#e0559b', '#7aa83c', '#c9a227', '#6b7a99'],
+    colors: ['#4b57d1', '#f08a3e', '#8a63d2', '#24877a', '#d2508f', '#6e9a3a', '#c39a22', '#6b7391'],
     calc(id, opts) { calcs[id] = opts; },
     data(id) {
       try {

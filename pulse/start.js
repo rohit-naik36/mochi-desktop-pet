@@ -34,10 +34,10 @@
       document.querySelector('.mp-head').after(p);
       document.querySelectorAll('.mp > section').forEach((s) => { s.hidden = true; });
       // No data yet: hide the placeholders and report buttons that would only show dashes.
-      for (const sel of ['#take', '.mp-actions', '.mp-pick', '#company-line']) { const el = document.querySelector(sel); if (el) el.hidden = true; }
+      for (const sel of ['#take', '.mp-actions', '.mp-links', '.mp-pick', '.hero-chart', '#pilot-dates']) { const el = document.querySelector(sel); if (el) el.hidden = true; }
       return;
     }
-    for (const src of ['shim.js', 'picker.js', 'page.js', 'reports.js']) await load(src);
+    for (const src of ['shim.js', 'view.js', 'picker.js', 'page.js', 'reports.js']) await load(src);
   }
 
   async function open(key) {
